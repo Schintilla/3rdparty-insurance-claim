@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Third-party insurance claim calculator</title>
+<style>
+:root{
+  --bg:#ffffff;--surface-1:#f5f4ef;--surface-2:#ffffff;
+  --text-primary:#1f1e1d;--text-secondary:#5f5e5a;
+  --border:rgba(0,0,0,0.15);--border-strong:rgba(0,0,0,0.3);
+  --text-accent:#185FA5;--bg-accent:#E6F1FB;--border-accent:#378ADD;
+  --text-success:#3B6D11;--bg-success:#EAF3DE;
+  --text-danger:#A32D2D;--text-warning:#854F0B;
+  --radius:8px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1f1e1d;--surface-1:#2b2a28;--surface-2:#262523;
+    --text-primary:#f1efe8;--text-secondary:#b4b2a9;
+    --border:rgba(255,255,255,0.15);--border-strong:rgba(255,255,255,0.3);
+    --text-accent:#85B7EB;--bg-accent:#0C447C;--border-accent:#378ADD;
+    --text-success:#97C459;--bg-success:#27500A;
+    --text-danger:#F09595;--text-warning:#EF9F27;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px;background:var(--bg);color:var(--text-primary);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+.sub{font-size:14px;color:var(--text-secondary);margin:0 0 1.25rem}
+input,select{font:inherit;font-size:15px;height:36px;padding:0 10px;color:var(--text-primary);
+  background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:var(--radius);width:100%}
+input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shadow:0 0 0 2px var(--bg-accent)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 1.25rem}
+.f label{display:block;font-size:13px;color:var(--text-secondary);margin:0 0 4px}
+.h{font-size:13px;font-weight:500;color:var(--text-secondary);margin:1.25rem 0 8px;padding-top:12px;border-top:0.5px solid var(--border)}
+.h.first{border-top:none;padding-top:0;margin-top:0}
+.m{background:var(--surface-1);border-radius:var(--radius);padding:12px 14px}
+.m.win{border:2px solid var(--border-accent);padding:10px 12px}
+.m .l{font-size:13px;color:var(--text-secondary)}
+.m .v{font-size:22px;font-weight:500}
+.o{border:0.5px solid var(--border);border-radius:12px;padding:12px 16px;background:var(--surface-2);
+  display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 10px}
+.o.best{border:2px solid var(--border-accent)}
+.o.na{background:var(--surface-1)}
+.o .n{font-weight:500;font-size:15px}
+.o .s{font-size:13px;color:var(--text-secondary);margin-top:2px}
+.o .d{font-size:13px;color:var(--text-warning);margin-top:2px}
+.o .r{text-align:right;min-width:120px}
+.o .a{font-size:20px;font-weight:500}
+.o .b{font-size:12px;color:var(--text-secondary)}
+.bd,.bd2{display:inline-block;font-size:12px;padding:2px 10px;border-radius:var(--radius);margin-left:8px;font-weight:400}
+.bd{background:var(--bg-accent);color:var(--text-accent)}
+.bd2{background:var(--bg-success);color:var(--text-success)}
+#be{font-size:14px;color:var(--text-secondary);margin:4px 0 0}
+.basis{font-size:13px;color:var(--text-secondary);background:var(--surface-1);border-radius:var(--radius);padding:10px 14px;margin:12px 0 0}
+.note{font-size:12px;color:var(--text-secondary);margin-top:1.5rem;border-top:0.5px solid var(--border);padding-top:12px}
+
+.toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 1rem}
+.btn{font:inherit;font-size:14px;height:36px;padding:0 16px;border-radius:var(--radius);cursor:pointer;
+  color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong)}
+.btn:hover{background:var(--surface-1)}
+.btn.primary{background:var(--bg-accent);color:var(--text-accent);border-color:var(--border-accent)}
+.footer-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:1.5rem}
+.hint{font-size:12px;color:var(--text-secondary)}
+.print-only{display:none}
+
+@media (max-width:520px){.o{flex-direction:column;align-items:flex-start}.o .r{text-align:left}}
+
+@media print{
+  :root{
+    --bg:#ffffff;--surface-1:#f5f4ef;--surface-2:#ffffff;
+    --text-primary:#1f1e1d;--text-secondary:#5f5e5a;
+    --border:rgba(0,0,0,0.15);--border-strong:rgba(0,0,0,0.3);
+    --text-accent:#185FA5;--bg-accent:#E6F1FB;--border-accent:#378ADD;
+    --text-success:#3B6D11;--bg-success:#EAF3DE;
+    --text-danger:#A32D2D;--text-warning:#854F0B;
+  }
+  body{padding:0;font-size:13px}
+  .wrap{max-width:none}
+  .no-print{display:none !important}
+  .print-only{display:block;font-size:12px;color:var(--text-secondary);margin:0 0 8px}
+  .o,.m,.f{break-inside:avoid;page-break-inside:avoid}
+  .h{break-after:avoid;page-break-after:avoid}
+  input,select{border:0.5px solid var(--border-strong)}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Third-party insurance claim calculator</h1>
+<p class="sub">Not at fault (more complex if unclear), on own insurance or only 3rd Party and other party has insurance which you are claiming off. No personal injuries.</p>
+<p class="sub">Which way is the claim likely to go and what is best for you? To plan ahead for required information and then to be able to dispute decision or negotiate.</p>
+<p class="print-only" id="printDate"></p>
+
+<div class="toolbar">
+  <div class="f" style="max-width:140px"><label for="cur">Currency symbol</label><input id="cur" type="text" value="R" maxlength="3"></div>
+  <button type="button" class="btn no-print" id="resetBtn">Reset to defaults</button>
+</div>
+
+<div class="h first">Vehicle and Scenario Options. It is assumed the insurer will pick the cheapest of the three outcomes. A tie goes to repair. The cheapest route is outlined in the "What each route costs the insurer" cards with Auto as the default. You can still force a write-off or a repair to test other scenarios. </div>
+<div class="g">
+  <div class="f"><label for="book">Car book value (Mead & McGrouther now Transunion)</label><input id="book" type="number" value="60000" min="0"></div>
+  <div class="f"><label for="age">Car age (may have a bearing on write-off with parts availability and cost).</label><input id="age" type="number" value="10" min="0"></div>
+  <div class="f"><label for="mode">Insurer decision (will only write-off if cheapest for him)</label>
+    <select id="mode">
+      <option value="auto" selected>Auto (cheapest for insurer)</option>
+      <option value="wo">Force write-off</option>
+      <option value="rep">Force repair</option>
+    </select></div>
+</div>
+
+<div class="h">Repair quotes (may be multiple) and what the insurer accepts (betterment included). Assume non-OEM if partially OEM</div>
+<div class="g">
+  <div class="f"><label for="oem">Lowest OEM quote</label><input id="oem" type="number" value="95000" min="0"></div>
+  <div class="f"><label for="oemP">Accepted on OEM (%)</label><input id="oemP" type="number" value="80" min="0" max="100"></div>
+  <div class="f"><label for="non">Lowest Non-OEM quote</label><input id="non" type="number" value="35000" min="0"></div>
+  <div class="f"><label for="nonP">Accepted on non-OEM (%)</label><input id="nonP" type="number" value="90" min="0" max="100"></div>
+</div>
+
+<div class="h">Towage and storage (initial and later when at repairer awaiting decision). Insurer may only pay a small portion </div>
+<div class="g">
+  <div class="f"><label for="tow">Total Towing (may be multiple)</label><input id="tow" type="number" value="8000" min="0"></div>
+  <div class="f"><label for="stor">Total Storage</label><input id="stor" type="number" value="3000" min="0"></div>
+  <div class="f"><label for="tsP">Accepted on towing and storage (%)</label><input id="tsP" type="number" value="50" min="0" max="100"></div>
+</div>
+
+<div class="h">Hire car or alternative transport. Days will depend on which route is taken. Insurer may not accept any.</div>
+<div class="g">
+  <div class="f"><label for="hday">Average Cost per day</label><input id="hday" type="number" value="10" min="0"></div>
+  <div class="f"><label for="hP">Accepted by insurer (%)</label><input id="hP" type="number" value="0" min="0" max="100"></div>
+</div>
+<div class="g">
+  <div class="f"><label for="dRep">Days: insurer-funded repair</label><input id="dRep" type="number" value="21" min="0"></div>
+  <div class="f"><label for="dPriv">Days: private repair (cash or keep wreck)</label><input id="dPriv" type="number" value="14" min="0"></div>
+  <div class="f"><label for="dWo">Days: write-off settled & replaced</label><input id="dWo" type="number" value="42" min="0"></div>
+</div>
+<div class="h">If written off. This can be Code 3 (rebuild) or Code 2 (used/uneconomical to repair). </div>
+<div class="g">
+  <div class="f"><label for="salv">Salvage value of the wreck (include auction and disposal costs)</label><input id="salv" type="number" value="15000" min="0"></div>
+  <div class="f"><label for="top">Accepting write-off but then extra to buy a replacement</label><input id="top" type="number" value="20000" min="0"></div>
+</div>
+
+<div class="h">Keeping the car and repairing privately with non-OEM or most cost-effectively. May be the same as the above non-OEM</div>
+<div class="g">
+  <div class="f"><label for="priv">Best Repair cost at your own rates</label><input id="priv" type="number" value="21000" min="0"></div>
+  <div class="f"><label for="adm">Re-certification (registration suspended) </label><input id="adm" type="number" value="0" min="0"></div>
+  <div class="f"><label for="stig">Resale loss from write-off status (%book)</label><input id="stig" type="number" value="10" min="0" max="100"></div>
+</div>
+
+<div class="h">What each route costs the insurer</div>
+<div id="ins" class="g"></div>
+
+<div class="h">Your result</div>
+<div id="top3" class="g"></div>
+<div id="out"></div>
+<div id="be"></div>
+<div class="basis"><strong>Cash settlement basis:</strong> "Take cash, repair privately" pays you the <em>lower</em> of the two accepted quotes (OEM or non-OEM), not the higher. An insurer choosing its cheapest route would settle in cash at that lower figure, and using the higher figure would overstate your position.</div>
+
+<div class="footer-actions no-print">
+  <button type="button" class="btn primary" id="printBtn">Print / Save as PDF</button>
+  <span class="hint">In the print window, choose "Save as PDF" as the destination.</span>
+</div>
+
+<p class="note">Illustrative tool only. Check your insurer's terms, owner-retention rules, and any salvage or re-certification requirements.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function num(id,max){let v=parseFloat($(id).value);if(isNaN(v)||v<0)v=0;if(max!==undefined&&v>max)v=max;return v}
+function cur(){return $('cur').value||''}
+function money(x){return cur()+Math.round(Math.abs(x)).toLocaleString()}
+function signed(x){const r=Math.round(x);return (r<0?'\u2212':r>0?'+':'')+cur()+Math.abs(r).toLocaleString()}
+
+function calc(){
+  const book=num('book'),oem=num('oem'),oemP=num('oemP',100)/100,non=num('non'),nonP=num('nonP',100)/100;
+  const ts=num('tow')+num('stor'),tsPaid=ts*num('tsP',100)/100,tsGap=ts-tsPaid;
+  const salv=num('salv'),top=num('top'),priv=num('priv'),adm=num('adm'),stig=book*num('stig',100)/100;
+  const hday=num('hday'),hP=num('hP',100)/100;
+  const dRep=num('dRep'),dPriv=num('dPriv'),dWo=num('dWo');
+  const hRep=dRep*hday*(1-hP),hPriv=dPriv*hday*(1-hP),hWo=dWo*hday*(1-hP);
+  const hRepAll=dRep*hday,hPrivAll=dPriv*hday,hWoAll=dWo*hday;
+  const accO=oem*oemP,accN=non*nonP;
+
+  const cO=accO+tsPaid+dRep*hday*hP;
+  const cN=accN+tsPaid+dRep*hday*hP;
+  const cW=Math.max(book-salv,0)+tsPaid+dWo*hday*hP;
+  const cR=Math.min(cO,cN),prefNon=cN<=cO;
+
+  const mode=$('mode').value;
+  const wo=mode==='wo'?true:mode==='rep'?false:(cW<cR);
+  const cheapest=Math.min(cO,cN,cW);
+
+  // Cash settlement = LOWER of the accepted quotes (only quotes actually entered are considered)
+  const cands=[];
+  if(oem>0)cands.push(accO);
+  if(non>0)cands.push(accN);
+  const cash=cands.length?Math.min(...cands):0;
+
+  const opts=[
+    {n:'Repair with OEM parts',s:'Insurer pays '+money(accO)+' of '+money(oem)+' quote',core:accO-oem,h:hRep,hAll:hRepAll,av:!wo,pref:!wo&&!prefNon},
+    {n:'Repair with non-OEM parts',s:'Insurer pays '+money(accN)+' of '+money(non)+' quote',core:accN-non,h:hRep,hAll:hRepAll,av:!wo,pref:!wo&&prefNon},
+    {n:'Take cash, repair privately',s:'Cash '+money(cash)+' (lower accepted quote) \u00b7 private repair '+money(priv),core:cash-priv,h:hPriv,hAll:hPrivAll,av:!wo},
+    {n:'Accept write-off, buy replacement',s:'Payout '+money(book)+' \u00b7 replacement costs '+money(book+top),core:-top,h:hWo,hAll:hWoAll,av:wo},
+    {n:'Keep the wreck, repair privately',s:'Payout '+money(book-salv)+' \u00b7 repair + admin '+money(priv+adm)+' \u00b7 resale loss '+money(stig),core:book-salv-priv-adm-stig,h:hPriv,hAll:hPrivAll,av:wo}
+  ];
+  opts.forEach(o=>{o.net=o.core-tsGap-o.h});
+
+  const avail=opts.filter(o=>o.av).sort((a,b)=>b.net-a.net);
+  const na=opts.filter(o=>!o.av);
+  const best=avail[0];
+  const bestGap=tsGap+best.h;
+
+  const card=(l,v,w)=>'<div class="m'+(w?' win':'')+'"><div class="l">'+l+(w?' (cheapest)':'')+'</div><div class="v">'+money(v)+'</div></div>';
+  $('ins').innerHTML=
+    card('Repair with OEM',cO,mode==='auto'&&cO===cheapest&&!(cW<cO))+
+    card('Repair with non-OEM',cN,mode==='auto'&&cN===cheapest&&!(cW<cN))+
+    card('Write-off, sell salvage',cW,mode==='auto'&&cW<cR);
+
+  const routeLabel=wo?'Write-off':'Repair ('+(prefNon?'non-OEM':'OEM')+' cheaper)';
+  $('top3').innerHTML=
+    '<div class="m"><div class="l">Insurer goes with'+(mode==='auto'?'':' (forced)')+'</div><div class="v" style="font-size:18px">'+routeLabel+'</div></div>'+
+    '<div class="m"><div class="l">Insurer saves vs next route</div><div class="v">'+money(Math.abs(cW-cR))+'</div></div>'+
+    '<div class="m"><div class="l">Best net position for you</div><div class="v" style="color:'+(best.net>=0?'var(--text-success)':'var(--text-danger)')+'">'+signed(best.net)+'</div></div>'+
+    '<div class="m"><div class="l">Unreimbursed tow, storage, hire (best option)</div><div class="v">'+money(bestGap)+'</div></div>';
+
+  let h='';
+  avail.concat(na).forEach(o=>{
+    const isBest=o===best;
+    if(!o.av){
+      h+='<div class="o na"><div><div class="n" style="color:var(--text-secondary)">'+o.n+'</div><div class="s">'+(wo?'Not offered: the insurer writes the car off':'Not offered: the insurer repairs the car')+'</div></div><div class="r"><div class="b">Not available</div></div></div>';
+      return;
+    }
+    h+='<div class="o'+(isBest?' best':'')+'"><div><div class="n">'+o.n+(isBest?'<span class="bd">Best for you</span>':'')+(o.pref?'<span class="bd2">Insurer\u2019s cheaper repair</span>':'')+'</div>'+
+       '<div class="s">'+o.s+'</div>'+
+       '<div class="d">Deducted: towing/storage shortfall '+money(tsGap)+' \u00b7 hire shortfall '+money(o.h)+' (hire total '+money(o.hAll)+')</div></div>'+
+       '<div class="r"><div class="a" style="color:'+(o.net>=0?'var(--text-success)':'var(--text-danger)')+'">'+signed(o.net)+'</div><div class="b">net vs. before the accident</div></div></div>';
+  });
+  $('out').innerHTML=h;
+
+  if(wo){
+    const be=book-salv+top-adm-stig-hPriv+hWo;
+    $('be').textContent='Keeping the wreck beats taking the payout only if your private repair costs less than '+money(be)+(be<0?' (not achievable with these numbers)':'')+'. Yours is '+money(priv)+'. This already allows for the hire-car difference between the two routes.';
+  }else{
+    $('be').textContent='Unaccepted portion you absorb: OEM '+money(oem-accO)+', non-OEM '+money(non-accN)+', towing and storage '+money(tsGap)+'.';
+  }
+}
+
+function resetAll(){
+  document.querySelectorAll('input').forEach(e=>{e.value=e.defaultValue});
+  document.querySelectorAll('select').forEach(s=>{
+    for(let i=0;i<s.options.length;i++){s.options[i].selected=s.options[i].defaultSelected}
+  });
+  calc();
+}
+
+function stampDate(){
+  $('printDate').textContent='Printed '+new Date().toLocaleString();
+}
+
+document.querySelectorAll('input,select').forEach(e=>{
+  e.addEventListener('input',calc);
+  e.addEventListener('change',calc);
+});
+$('resetBtn').addEventListener('click',resetAll);
+$('printBtn').addEventListener('click',()=>{stampDate();window.print()});
+window.addEventListener('beforeprint',stampDate);
+calc();
+</script>
+</body>
+</html>
