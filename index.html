@@ -42,6 +42,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 .m .l{font-size:13px;color:var(--text-secondary)}
 .m .v{font-size:22px;font-weight:500}
 .m .pc{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.m .pc.over{color:var(--text-danger);font-weight:500}
 .o{border:0.5px solid var(--border);border-radius:12px;padding:12px 16px;background:var(--surface-2);
   display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 10px}
 .o.best{border:2px solid var(--border-accent)}
@@ -58,6 +59,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 #be{font-size:14px;color:var(--text-secondary);margin:4px 0 0}
 .basis{font-size:13px;color:var(--text-secondary);background:var(--surface-1);border-radius:var(--radius);padding:10px 14px;margin:12px 0 0}
 .basis.tight{margin:-6px 0 0}
+.redtxt{color:var(--text-danger);font-weight:500}
 .note{font-size:12px;color:var(--text-secondary);margin-top:1.5rem;border-top:0.5px solid var(--border);padding-top:12px}
 
 .toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 1rem}
@@ -95,20 +97,23 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 <body>
 <div class="wrap">
 <h1>Third-party insurance claim calculator</h1>
-<p class="sub">Not at fault (more complex if unclear), no own insurance or only 3rd Party and other party has insurance which you are claiming off. No personal injuries.</p>
-<p class="sub">Insurers not open about their processes. A problem if arbritrary or discretionary. Based on information so may be garbage in garbage out.</p>
-<p class="sub">Use case: Which way is the claim likely to go and what is best for you? To plan ahead for required information and then to be able to dispute decision or negotiate.</p>
+<p class="sub">Not at fault (more complex if unclear), no own insurance or only 3rd Party or fully comprehensive but do not wish to claim and other party has insurance which you are claiming off. No personal injuries.</p>
+<p class="sub">Insurers not open about their processes. A problem if arbitrary or discretionary. Based on information so may be garbage in garbage out.</p>
+<p class="sub">Use case: Which way is the claim likely to go and what is best for you? To plan ahead for required information, to manage finances and to be able to dispute insurer's decision or negotiate.</p>
 <p class="print-only" id="printDate"></p>
 
 <div class="toolbar">
   <div class="f" style="max-width:140px"><label for="cur">Currency symbol</label><input id="cur" type="text" value="R" maxlength="3"></div>
+  <div class="f"><label for="make">Make/Model</label><input id="make" type="text" value=""></div>
+  <div class="f" style="max-width:150px"><label for="reg">Registration</label><input id="reg" type="text" value="" maxlength="10"></div>
   <button type="button" class="btn no-print" id="resetBtn">Reset to defaults</button>
 </div>
 
-<div class="h first"><b>Vehicle and Scenario Options</b>. It is assumed the insurer will pick the cheapest of the three outcomes. A tie goes to repair. The cheapest route is outlined in the "What each route costs the insurer" cards with Auto as the default. You can still force a write-off or a repair to test other scenarios. </div>
+<div class="h first"><b>Vehicle and Scenario Options</b>. The book value is likely to be contentious. It is assumed the insurer will pick the cheapest of the three outcomes. A tie goes to repair. The cheapest route is outlined in the "What each route costs the insurer" cards with Auto as the default. You can still force a write-off or a repair to test other scenarios. </div>
 <div class="g">
   <div class="f"><label for="book">Car book value (Mead & McGrouther now Transunion)</label><input id="book" type="number" value="60000" min="0"></div>
-  <div class="f"><label for="age">Car age (info only). May affect write-off with parts availability and cost.</label><input id="age" type="number" value="10" min="0"></div>
+  <div class="f"><label for="age">Car age (info only). Affects write-off decision.</label><input id="age" type="number" value="10" min="0"></div>
+  <div class="f"><label for="wtP">Write-off Threshold (%). Cards below show red when over.</label><input id="wtP" type="number" value="60" min="0" max="100"></div>
   <div class="f"><label for="mode">Insurer decision (will only write-off if cheapest for him)</label>
     <select id="mode">
       <option value="auto" selected>Auto (cheapest for insurer)</option>
@@ -117,7 +122,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
     </select></div>
 </div>
 
-<div class="h"><b>Repair quotes</b> (may have multiple quotes) and what the insurer accepts (betterment or damage not due to accident included). Quotes may be just estimates subject to strip-down so final amount may be higher. Parts may not be available or OEM may be a long delay. Assessment and quote may be by the Insurer. Assume non-OEM if partially OEM</div>
+<div class="h"><b>Repair quotes</b> (may have multiple quotes) and what the insurer accepts (will exclude betterment or damage not due to accident). Quotes may be just estimates subject to strip-down so final amount may be higher. Parts may not be available or OEM may be a long delay. Assessment and quote may be by the Insurer. Assume non-OEM if partially OEM</div>
 <div class="g">
   <div class="f"><label for="oem">Lowest OEM quote</label><input id="oem" type="number" value="95000" min="0"></div>
   <div class="f"><label for="oemP">Accepted on OEM (%)</label><input id="oemP" type="number" value="80" min="0" max="100"></div>
@@ -132,7 +137,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
   <div class="f"><label for="tsP">Accepted on towing and storage (%)</label><input id="tsP" type="number" value="50" min="0" max="100"></div>
 </div>
 
-<div class="h"><b>Hire car or alternative transport</b>. Days will depend on which route is taken. Insurer may not accept any.</div>
+<div class="h"><b>Hire car or alternative transport</b>. Days will depend on which route is taken. Insurer may not accept ANY.</div>
 <div class="g">
   <div class="f"><label for="hday">Average Cost per day</label><input id="hday" type="number" value="10" min="0"></div>
   <div class="f"><label for="hP">Accepted by insurer (%)</label><input id="hP" type="number" value="0" min="0" max="100"></div>
@@ -142,7 +147,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
   <div class="f"><label for="dPriv">Days: private repair (cash or keep wreck)</label><input id="dPriv" type="number" value="14" min="0"></div>
   <div class="f"><label for="dWo">Days: write-off settled & replaced</label><input id="dWo" type="number" value="42" min="0"></div>
 </div>
-<div class="h"><b>If written off</b>. This can be Code 3 (rebuild) or Code 2 (used/uneconomical to repair). </div>
+<div class="h"><b>If written off</b>. This can be Code 3 (rebuild) or Code 2 (used/uneconomical to repair) as decided by insurer. If Code 3 then registration may be suspended and if owner-kept there will be cost for re-registration and new roadworthy</div>
 <div class="g">
   <div class="f"><label for="salv">Salvage value of the wreck (include auction and disposal costs)</label><input id="salv" type="number" value="15000" min="0"></div>
   <div class="f"><label for="top">Accepting write-off but then extra to buy a replacement</label><input id="top" type="number" value="20000" min="0"></div>
@@ -157,7 +162,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 
 <div class="h">What each route costs the insurer</div>
 <div id="ins" class="g"></div>
-<div class="basis tight"><strong>How the percentages work:</strong> both are shown as a percentage of the car's book value. "Repair estimate only" is the accepted repair amount on its own (for the write-off card it is the payout net of salvage, meaning book value less salvage). "Total outlay" adds the accepted towing, storage and hire. Insurers often compare the repair estimate alone to the car's value when deciding on a write-off. This tool still decides on the cheapest total cost, so the percentages are for reference, planning and negotiation.</div>
+<div class="basis tight"><strong>How the percentages work:</strong> both are shown as a percentage of the car's book value. "Repair estimate only" is the accepted repair amount on its own (for the write-off card it is the payout net of salvage, meaning book value less salvage). "Total outlay" adds the accepted towing, storage and hire. Insurers often compare the repair estimate alone to the car's value when deciding on a write-off. This tool still decides on the cheapest total cost, so the percentages are for reference, planning and negotiation.<br><span class="redtxt">Red</span> means the percentage is above your write-off threshold (currently <span id="thrVal"></span>%). This applies to all three cards.</div>
 
 <div class="h">Your result</div>
 <div id="top3" class="g"></div>
@@ -170,7 +175,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
   <span class="hint">In the print window, choose "Save as PDF" as the destination.</span>
 </div>
 
-<p class="note">Illustrative tool only. Check your insurer's terms, owner-retention rules, and any salvage or re-certification requirements.</p>
+<p class="note">Illustrative tool only. Check insurer's terms, owner-retention rules and re-certification requirements. You will always be shafted by insurer</p>
 </div>
 
 <script>
@@ -183,6 +188,7 @@ function pct(x,b){return b>0?(x/b*100).toFixed(1)+'%':'n/a'}
 
 function calc(){
   const book=num('book'),oem=num('oem'),oemP=num('oemP',100)/100,non=num('non'),nonP=num('nonP',100)/100;
+  const wt=num('wtP',100);
   const ts=num('tow')+num('stor'),tsPaid=ts*num('tsP',100)/100,tsGap=ts-tsPaid;
   const salv=num('salv'),top=num('top'),priv=num('priv'),adm=num('adm'),stig=book*num('stig',100)/100;
   const hday=num('hday'),hP=num('hP',100)/100;
@@ -221,15 +227,21 @@ function calc(){
   const best=avail[0];
   const bestGap=tsGap+best.h;
 
+  // Percentage line: turns red when above the write-off threshold (applies to all three cards).
+  const pcLine=(label,val)=>{
+    const over=book>0&&(val/book*100)>wt;
+    return '<div class="pc'+(over?' over':'')+'">'+label+': '+pct(val,book)+' of book</div>';
+  };
   const card=(l,total,rep,repLabel,w)=>
     '<div class="m'+(w?' win':'')+'"><div class="l">'+l+(w?' (cheapest)':'')+'</div>'+
     '<div class="v">'+money(total)+'</div>'+
-    '<div class="pc">'+repLabel+': '+pct(rep,book)+' of book</div>'+
-    '<div class="pc">Total outlay: '+pct(total,book)+' of book</div></div>';
+    pcLine(repLabel,rep)+
+    pcLine('Total outlay',total)+'</div>';
   $('ins').innerHTML=
     card('Repair with OEM',cO,accO,'Repair estimate only',mode==='auto'&&cO===cheapest&&!(cW<cO))+
     card('Repair with non-OEM',cN,accN,'Repair estimate only',mode==='auto'&&cN===cheapest&&!(cW<cN))+
     card('Write-off, sell salvage',cW,netWo,'Payout net of salvage',mode==='auto'&&cW<cR);
+  $('thrVal').textContent=wt;
 
   const routeLabel=wo?'Write-off':'Repair ('+(prefNon?'non-OEM':'OEM')+' cheaper)';
   $('top3').innerHTML=
