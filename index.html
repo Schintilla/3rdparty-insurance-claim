@@ -35,6 +35,9 @@ input,select{font:inherit;font-size:15px;height:36px;padding:0 10px;color:var(--
 input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shadow:0 0 0 2px var(--bg-accent)}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 1.25rem}
 .f label{display:block;font-size:13px;color:var(--text-secondary);margin:0 0 4px}
+.f.inactive label,.f.inactive input{opacity:.5}
+/* two-line labels so the inputs in a row line up */
+.g.align .f label{min-height:3em}
 .h{font-size:13px;font-weight:500;color:var(--text-secondary);margin:1.25rem 0 8px;padding-top:12px;border-top:0.5px solid var(--border)}
 .h.first{border-top:none;padding-top:0;margin-top:0}
 .m{background:var(--surface-1);border-radius:var(--radius);padding:12px 14px}
@@ -98,21 +101,27 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 <div class="wrap">
 <h1>Third-party insurance claim calculator</h1>
 <p class="sub">Not at fault (more complex if unclear), no own insurance or only 3rd Party or fully comprehensive but do not wish to claim and other party has insurance which you are claiming off. No personal injuries.</p>
-<p class="sub">Insurers not open about their processes. A problem if arbitrary or discretionary. Based on information so may be garbage in garbage out.</p>
-<p class="sub">Use case: Which way is the claim likely to go and what is best for you? To plan ahead for required information, to manage finances and to be able to dispute insurer's decision or negotiate.</p>
+<p class="sub">Insurers not open about their processes. A problem if arbitrary or discretionary. Based on information so may be garbage in garbage out. If fault has any subjectivity it will be fully eploited by the insurer.</p>
+<p class="sub">Use case: Which way is the claim likely to go and what is best for you? To plan ahead for required information, to manage finances and to be able to dispute insurer's decision or negotiate. As merely a 3rd Party so will have a fight on your hands.</p>
 <p class="print-only" id="printDate"></p>
+
+<div class="toolbar">
+  <button type="button" class="btn save-as-default" id="saveBtn">Save as defaults</button>
+   <button type="button" class="btn load-default" id="loadBtn">Load defaults</button>
+  <button type="button" class="btn clear-all" id="clearBtn">Clear</button>
+</div>
 
 <div class="toolbar">
   <div class="f" style="max-width:140px"><label for="cur">Currency symbol</label><input id="cur" type="text" value="R" maxlength="3"></div>
   <div class="f"><label for="make">Make/Model</label><input id="make" type="text" value=""></div>
+  <div class="f"><label for="yr">Year Model</label><input id="yr" type="number" value="" min="1900" max="2026"></div>
   <div class="f" style="max-width:150px"><label for="reg">Registration</label><input id="reg" type="text" value="" maxlength="10"></div>
-  <button type="button" class="btn no-print" id="resetBtn">Reset to defaults</button>
 </div>
 
-<div class="h first"><b>Vehicle and Scenario Options</b>. The book value is likely to be contentious. It is assumed the insurer will pick the cheapest of the three outcomes. A tie goes to repair. The cheapest route is outlined in the "What each route costs the insurer" cards with Auto as the default. You can still force a write-off or a repair to test other scenarios. </div>
+<div class="h first"><b>Vehicle and Scenario Options</b>. The book value is likely to be contentious. It is assumed the insurer will pick the cheapest of the three outcomes. A tie goes to repair. The cheapest route is outlined in the "What each route costs the insurer" cards at the end with Auto as the default. You can still force a write-off or a repair to test other scenarios. </div>
 <div class="g">
   <div class="f"><label for="book">Car book value (Mead & McGrouther now Transunion)</label><input id="book" type="number" value="60000" min="0"></div>
-  <div class="f"><label for="age">Car age (info only). Affects write-off decision.</label><input id="age" type="number" value="10" min="0"></div>
+  <div class="f"><label for="age">Car age (calculated). Write-off may be more likely if old.</label><input id="age" type="number" value="10" min="0"></div>
   <div class="f"><label for="wtP">Write-off Threshold (%). Cards below show red when over.</label><input id="wtP" type="number" value="60" min="0" max="100"></div>
   <div class="f"><label for="mode">Insurer decision (will only write-off if cheapest for him)</label>
     <select id="mode">
@@ -122,22 +131,22 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
     </select></div>
 </div>
 
-<div class="h"><b>Repair quotes</b> (may have multiple quotes) and what the insurer accepts (will exclude betterment or damage not due to accident). Quotes may be just estimates subject to strip-down so final amount may be higher. Parts may not be available or OEM may be a long delay. Assessment and quote may be by the Insurer. Assume non-OEM if partially OEM</div>
+<div class="h"><b>Repair quotes</b> (may have multiple quotes) and what the insurer accepts which will exclude any betterment or damage not due to accident. Quotes may be just estimates subject to strip-down. It may still underestimate the work and more may be necessary as repair preceeds. So final value may be much higher. Assessment and quote may be by the Insurer or his recommended repairer. If repair starts before assessors first visit because car is needed urgently and cannot wait for the claim process which be many weeks or months then need to ensure photos, removed parts and other evidence is kept. The raionale of the work necessary each step of teh way will need to be documented to convince the Assessor. Assume non-OEM or aftermarket parts if partially OEM</div>
 <div class="g">
   <div class="f"><label for="oem">Lowest OEM quote</label><input id="oem" type="number" value="95000" min="0"></div>
-  <div class="f"><label for="oemP">Accepted on OEM (%)</label><input id="oemP" type="number" value="80" min="0" max="100"></div>
+  <div class="f"><label for="oemP">Accepted OEM (%)</label><input id="oemP" type="number" value="80" min="0" max="100"></div>
   <div class="f"><label for="non">Lowest Non-OEM quote</label><input id="non" type="number" value="35000" min="0"></div>
-  <div class="f"><label for="nonP">Accepted on non-OEM (%)</label><input id="nonP" type="number" value="90" min="0" max="100"></div>
+  <div class="f"><label for="nonP">Accepted non-OEM (%)</label><input id="nonP" type="number" value="90" min="0" max="100"></div>
 </div>
 
-<div class="h"><b>Towage and storage</b> (initial and later when at repairer awaiting decision). Insurer may only pay a small portion </div>
+<div class="h"><b>Towage and storage</b> (initial and later when at repairer awaiting decision). Insurer may only pay a small portion or have a cap</div>
 <div class="g">
   <div class="f"><label for="tow">Total Towing (may be multiple)</label><input id="tow" type="number" value="8000" min="0"></div>
   <div class="f"><label for="stor">Total Storage</label><input id="stor" type="number" value="3000" min="0"></div>
   <div class="f"><label for="tsP">Accepted on towing and storage (%)</label><input id="tsP" type="number" value="50" min="0" max="100"></div>
 </div>
 
-<div class="h"><b>Hire car or alternative transport</b>. Days will depend on which route is taken. Insurer may not accept ANY.</div>
+<div class="h"><b>Hire car or alternative transport</b>. Days will depend on which route is taken. If repair parts delivery/availability could delay the work. Insurer may not accept ANY of these costs.</div>
 <div class="g">
   <div class="f"><label for="hday">Average Cost per day</label><input id="hday" type="number" value="10" min="0"></div>
   <div class="f"><label for="hP">Accepted by insurer (%)</label><input id="hP" type="number" value="0" min="0" max="100"></div>
@@ -147,13 +156,20 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
   <div class="f"><label for="dPriv">Days: private repair (cash or keep wreck)</label><input id="dPriv" type="number" value="14" min="0"></div>
   <div class="f"><label for="dWo">Days: write-off settled & replaced</label><input id="dWo" type="number" value="42" min="0"></div>
 </div>
-<div class="h"><b>If written off</b>. This can be Code 3 (rebuild) or Code 2 (used/uneconomical to repair) as decided by insurer. If Code 3 then registration may be suspended and if owner-kept there will be cost for re-registration and new roadworthy</div>
-<div class="g">
-  <div class="f"><label for="salv">Salvage value of the wreck (include auction and disposal costs)</label><input id="salv" type="number" value="15000" min="0"></div>
-  <div class="f"><label for="top">Accepting write-off but then extra to buy a replacement</label><input id="top" type="number" value="20000" min="0"></div>
+<div class="h"><b>If written off</b>. Code 2 (used / uneconomical to repair) or Code 3 (permanently unfit for use, i.e. scrapped) as decided by insurer. Code 3 usually follows a serious crash, fire or flood and has to be dismantled, so its salvage is normally worth less than a Code 2 wreck that can still be repaired and re-registered. Include auction and disposal costs.</div>
+<div class="g align">
+  <div class="f"><label for="salvCode">Write-off code<br>(salvage category)</label>
+    <select id="salvCode" title="Code 2 = used / uneconomical to repair, can be re-registered. Code 3 = permanently unfit (scrap).">
+      <option value="2">Code 2 (used)</option>
+      <option value="3" selected>Code 3 (scrap)</option>
+    </select></div>
+  <div class="f" id="salv2wrap"><label for="salv2">Salvage value<br>(Code 2)</label><input id="salv2" type="number" value="20000" min="0"></div>
+  <div class="f" id="salv3wrap"><label for="salv3">Salvage value<br>(Code 3)</label><input id="salv3" type="number" value="15000" min="0"></div>
+  <div class="f"><label for="top">Settlement extra<br>for a replacement</label><input id="top" type="number" value="20000" min="0"></div>
 </div>
+<p class="hint" id="salvHint"></p>
 
-<div class="h"><b>Keeping the car.</b> Repair privately with non-OEM or most cost-effectively. May be the same as the above non-OEM</div>
+<div class="h"><b>Keeping the car.</b> Repair privately with non-OEM or most cost-effectively. May be the same as the above non-OEM. The loss of value due to write-off or diminished value may be added to the claim</div>
 <div class="g">
   <div class="f"><label for="priv">Best Repair cost at your own rates</label><input id="priv" type="number" value="21000" min="0"></div>
   <div class="f"><label for="adm">Re-certification (registration suspended) </label><input id="adm" type="number" value="0" min="0"></div>
@@ -190,7 +206,8 @@ function calc(){
   const book=num('book'),oem=num('oem'),oemP=num('oemP',100)/100,non=num('non'),nonP=num('nonP',100)/100;
   const wt=num('wtP',100);
   const ts=num('tow')+num('stor'),tsPaid=ts*num('tsP',100)/100,tsGap=ts-tsPaid;
-  const salv=num('salv'),top=num('top'),priv=num('priv'),adm=num('adm'),stig=book*num('stig',100)/100;
+  const salvCode=$('salvCode').value;
+  const salv=num('salv'+salvCode),top=num('top'),priv=num('priv'),adm=num('adm'),stig=book*num('stig',100)/100;
   const hday=num('hday'),hP=num('hP',100)/100;
   const dRep=num('dRep'),dPriv=num('dPriv'),dWo=num('dWo');
   const hRep=dRep*hday*(1-hP),hPriv=dPriv*hday*(1-hP),hWo=dWo*hday*(1-hP);
@@ -213,12 +230,16 @@ function calc(){
   if(non>0)cands.push(accN);
   const cash=cands.length?Math.min(...cands):0;
 
+  // A Code 3 is permanently unfit: it cannot be re-registered, so keeping and repairing it is not an option.
+  const canKeep=wo&&salvCode!=='3';
+  const keepWhy='Not available: a Code 3 is permanently unfit, so it cannot be re-registered';
+
   const opts=[
     {n:'Repair with OEM parts',s:'Insurer pays '+money(accO)+' of '+money(oem)+' quote',core:accO-oem,h:hRep,hAll:hRepAll,av:!wo,pref:!wo&&!prefNon},
     {n:'Repair with non-OEM parts',s:'Insurer pays '+money(accN)+' of '+money(non)+' quote',core:accN-non,h:hRep,hAll:hRepAll,av:!wo,pref:!wo&&prefNon},
     {n:'Take cash, repair privately',s:'Cash '+money(cash)+' (lower accepted quote) \u00b7 private repair '+money(priv),core:cash-priv,h:hPriv,hAll:hPrivAll,av:!wo},
     {n:'Accept write-off, buy replacement',s:'Payout '+money(book)+' \u00b7 replacement costs '+money(book+top),core:-top,h:hWo,hAll:hWoAll,av:wo},
-    {n:'Keep the wreck, repair privately',s:'Payout '+money(book-salv)+' \u00b7 repair + admin '+money(priv+adm)+' \u00b7 resale loss '+money(stig),core:book-salv-priv-adm-stig,h:hPriv,hAll:hPrivAll,av:wo}
+    {n:'Keep the wreck, repair privately',s:'Payout '+money(book-salv)+' \u00b7 repair + admin '+money(priv+adm)+' \u00b7 resale loss '+money(stig),core:book-salv-priv-adm-stig,h:hPriv,hAll:hPrivAll,av:canKeep,why:salvCode==='3'?keepWhy:''}
   ];
   opts.forEach(o=>{o.net=o.core-tsGap-o.h});
 
@@ -240,10 +261,23 @@ function calc(){
   $('ins').innerHTML=
     card('Repair with OEM',cO,accO,'Repair estimate only',mode==='auto'&&cO===cheapest&&!(cW<cO))+
     card('Repair with non-OEM',cN,accN,'Repair estimate only',mode==='auto'&&cN===cheapest&&!(cW<cN))+
-    card('Write-off, sell salvage',cW,netWo,'Payout net of salvage',mode==='auto'&&cW<cR);
+    card('Write-off (Code '+salvCode+'), sell salvage',cW,netWo,'Payout net of salvage',mode==='auto'&&cW<cR);
   $('thrVal').textContent=wt;
 
-  const routeLabel=wo?'Write-off':'Repair ('+(prefNon?'non-OEM':'OEM')+' cheaper)';
+  // Salvage: only the selected write-off code counts towards the insurer's cost.
+  $('salv2wrap').classList.toggle('inactive',salvCode!=='2');
+  $('salv3wrap').classList.toggle('inactive',salvCode!=='3');
+  // Re-certification and resale loss only matter when the wreck can be kept and repaired.
+  $('adm').closest('.f').classList.toggle('inactive',salvCode==='3');
+  $('stig').closest('.f').classList.toggle('inactive',salvCode==='3');
+  const codeNote=salvCode==='3'
+    ?' Code 3 is permanently unfit, so it cannot be re-registered: the wreck is a parts/scrap sale.'
+    :' Code 2 can be repaired and re-registered, so keeping the car stays an option.';
+  $('salvHint').textContent='Using Code '+salvCode+' salvage of '+money(salv)+
+    ': the insurer\u2019s write-off cost is book value less salvage, '+money(netWo)+
+    '. Select the other code above to use its salvage figure instead.'+codeNote;
+
+  const routeLabel=wo?'Write-off (Code '+salvCode+')':'Repair ('+(prefNon?'non-OEM':'OEM')+' cheaper)';
   $('top3').innerHTML=
     '<div class="m"><div class="l">Insurer goes with'+(mode==='auto'?'':' (forced)')+'</div><div class="v" style="font-size:18px">'+routeLabel+'</div></div>'+
     '<div class="m"><div class="l">Insurer saves vs next route</div><div class="v">'+money(Math.abs(cW-cR))+'</div></div>'+
@@ -254,7 +288,7 @@ function calc(){
   avail.concat(na).forEach(o=>{
     const isBest=o===best;
     if(!o.av){
-      h+='<div class="o na"><div><div class="n" style="color:var(--text-secondary)">'+o.n+'</div><div class="s">'+(wo?'Not offered: the insurer writes the car off':'Not offered: the insurer repairs the car')+'</div></div><div class="r"><div class="b">Not available</div></div></div>';
+      h+='<div class="o na"><div><div class="n" style="color:var(--text-secondary)">'+o.n+'</div><div class="s">'+(o.why||(wo?'Not offered: the insurer writes the car off':'Not offered: the insurer repairs the car'))+'</div></div><div class="r"><div class="b">Not available</div></div></div>';
       return;
     }
     h+='<div class="o'+(isBest?' best':'')+'"><div><div class="n">'+o.n+(isBest?'<span class="bd">Best for you</span>':'')+(o.pref?'<span class="bd2">Insurer\u2019s cheaper repair</span>':'')+'</div>'+
@@ -264,7 +298,9 @@ function calc(){
   });
   $('out').innerHTML=h;
 
-  if(wo){
+  if(wo&&salvCode==='3'){
+    $('be').textContent='A Code 3 is permanently unfit and cannot be re-registered, so keeping the wreck is not a route. Take the write-off payout of '+money(book)+' and allow '+money(book+top)+' for a replacement.';
+  }else if(wo){
     const be=book-salv+top-adm-stig-hPriv+hWo;
     $('be').textContent='Keeping the wreck beats taking the payout only if your private repair costs less than '+money(be)+(be<0?' (not achievable with these numbers)':'')+'. Yours is '+money(priv)+'. This already allows for the hire-car difference between the two routes.';
   }else{
@@ -272,10 +308,47 @@ function calc(){
   }
 }
 
-function resetAll(){
-  document.querySelectorAll('input').forEach(e=>{e.value=e.defaultValue});
-  document.querySelectorAll('select').forEach(s=>{
-    for(let i=0;i<s.options.length;i++){s.options[i].selected=s.options[i].defaultSelected}
+const STORE='tpc.defaults.v1';
+function fields(){return document.querySelectorAll('input,select')}
+
+function flash(btn,text){
+  const original=btn.dataset.label||btn.textContent;
+  btn.dataset.label=original;
+  btn.textContent=text;
+  setTimeout(()=>{btn.textContent=btn.dataset.label},1200);
+}
+
+function saveDefaults(){
+  const data={};
+  fields().forEach(e=>{if(e.id)data[e.id]=e.value});
+  try{
+    localStorage.setItem(STORE,JSON.stringify(data));
+    flash($('saveBtn'),'Saved \u2713');
+  }catch(err){
+    alert('Could not save defaults: '+err.message);
+  }
+}
+
+function loadDefaults(){
+  let data=null;
+  try{data=JSON.parse(localStorage.getItem(STORE)||'null')}catch(err){data=null}
+  if(!data){
+    alert('No saved defaults yet. Set the values you want, then press "Save as defaults".');
+    return;
+  }
+  fields().forEach(e=>{
+    if(e.id&&Object.prototype.hasOwnProperty.call(data,e.id))e.value=data[e.id];
+  });
+  calc();
+}
+
+function clearAll(){
+  fields().forEach(e=>{
+    if(e.tagName==='SELECT'){
+      for(let i=0;i<e.options.length;i++)e.options[i].selected=e.options[i].defaultSelected;
+    }else if(e.id!=='cur'){
+      e.value='';
+    }
   });
   calc();
 }
@@ -288,7 +361,9 @@ document.querySelectorAll('input,select').forEach(e=>{
   e.addEventListener('input',calc);
   e.addEventListener('change',calc);
 });
-$('resetBtn').addEventListener('click',resetAll);
+$('saveBtn').addEventListener('click',saveDefaults);
+$('loadBtn').addEventListener('click',loadDefaults);
+$('clearBtn').addEventListener('click',clearAll);
 $('printBtn').addEventListener('click',()=>{stampDate();window.print()});
 window.addEventListener('beforeprint',stampDate);
 calc();
