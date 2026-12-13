@@ -100,9 +100,9 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 <body>
 <div class="wrap">
 <h1>Third-party insurance claim calculator</h1>
-<p class="sub">Not at fault (more complex if unclear), no own insurance or only 3rd Party or fully comprehensive but do not wish to claim and other party has insurance which you are claiming off. No personal injuries.</p>
-<p class="sub">Insurers not open about their processes. A problem if arbitrary or discretionary. Based on information so may be garbage in garbage out. If fault has any subjectivity it will be fully eploited by the insurer.</p>
-<p class="sub">Use case: Which way is the claim likely to go and what is best for you? To plan ahead for required information, to manage finances and to be able to dispute insurer's decision or negotiate. As merely a 3rd Party so will have a fight on your hands.</p>
+<p class="sub">Use where you are not at fault (more complex if unclear), have no insurance or only 3rd Party, or have fully comprehensive insurance but do not wish to claim, and the other party has insurance you are claiming off. No personal injuries are considered.</p>
+<p class="sub">Insurers are not open about their processes. This is a problem for you if an arbitrary or less than transparent approach is taken. The assessment is based on the information supplied, so it may be garbage in, garbage out. If fault has any subjectivity regarding who is to blame, it will be fully exploited by the insurer.</p>
+<p class="sub">Use case: Which way is the claim likely to go and what is best for you? To plan ahead for required information, to manage any up-front finances and to be able to dispute the insurer's decision or negotiate more effectively. As merely a 3rd Party you are at a disadvantage and will have a fight on your hands. You will also need some cooperation from the insured — who may be an individual, or an individual working for a company. This is far from a foregone conclusion: the insured can simply delay their report, or it may conflict with your account — something the insurer will exploit.</p>
 <p class="print-only" id="printDate"></p>
 
 <div class="toolbar">
@@ -118,7 +118,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
   <div class="f" style="max-width:150px"><label for="reg">Registration</label><input id="reg" type="text" value="" maxlength="10"></div>
 </div>
 
-<div class="h first"><b>Vehicle and Scenario Options</b>. The book value is likely to be contentious. It is assumed the insurer will pick the cheapest of the three outcomes. A tie goes to repair. The cheapest route is outlined in the "What each route costs the insurer" cards at the end with Auto as the default. You can still force a write-off or a repair to test other scenarios. </div>
+<div class="h first"><b>Vehicle and Scenario Options</b>. The car can have retail, market, trade and replacement values. The insurer will use reasonable market value. It is assumed the insurer will pick the cheapest of the three outcomes. A tie goes to repair. The cheapest route is outlined in the "What each route costs the insurer" cards at the end with Auto as the default. You can still force a write-off or a repair to test other scenarios. </div>
 <div class="g">
   <div class="f"><label for="book">Car book value (Mead & McGrouther now Transunion)</label><input id="book" type="number" value="60000" min="0"></div>
   <div class="f"><label for="age">Car age (calculated). Write-off may be more likely if old.</label><input id="age" type="number" value="10" min="0"></div>
@@ -131,7 +131,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
     </select></div>
 </div>
 
-<div class="h"><b>Repair quotes</b> (may have multiple quotes) and what the insurer accepts which will exclude any betterment or damage not due to accident. Quotes may be just estimates subject to strip-down. It may still underestimate the work and more may be necessary as repair preceeds. So final value may be much higher. Assessment and quote may be by the Insurer or his recommended repairer. If repair starts before assessors first visit because car is needed urgently and cannot wait for the claim process which be many weeks or months then need to ensure photos, removed parts and other evidence is kept. The raionale of the work necessary each step of teh way will need to be documented to convince the Assessor. Assume non-OEM or aftermarket parts if partially OEM</div>
+<div class="h"><b>Repair quotes</b> (may have multiple quotes) and what the insurer accepts which will exclude any betterment or damage not due to accident. Quotes may be just estimates subject to strip-down. They may still underestimate the work and more may be necessary as the repair proceeds, so the final value may be much higher. Assessment and quote may be by the Insurer or his recommended repairer. If repair starts — because you accept the quote as the best option — before the assessor's visit, because the car is needed urgently and cannot wait for the claim process, which may take many weeks or months, then you need to ensure photos, removed parts and other evidence are kept. The rationale for the work necessary at each step of the way will need to be documented to convince the Assessor. The Assessor may however be peeved by this, ignore the evidence and the quote, and come to his own (possibly lower) assessment. Something else to be wary of is that the initial quote, even with strip-down and an opportunity to fully diagnose, may change due to unforeseen issues — a common occurrence in vehicle repairs. You then have another hurdle: convincing the assessor of the change. The Assessor's report may also be adjusted by a Chief Assessor or the Claims Technician handling your case, and further by any management review or approval of the settlement. Assume non-OEM or aftermarket parts if partially OEM.</div>
 <div class="g">
   <div class="f"><label for="oem">Lowest OEM quote</label><input id="oem" type="number" value="95000" min="0"></div>
   <div class="f"><label for="oemP">Accepted OEM (%)</label><input id="oemP" type="number" value="80" min="0" max="100"></div>
@@ -271,8 +271,8 @@ function calc(){
   $('adm').closest('.f').classList.toggle('inactive',salvCode==='3');
   $('stig').closest('.f').classList.toggle('inactive',salvCode==='3');
   const codeNote=salvCode==='3'
-    ?' Code 3 is permanently unfit, so it cannot be re-registered: the wreck is a parts/scrap sale.'
-    :' Code 2 can be repaired and re-registered, so keeping the car stays an option.';
+    ?' Code 3 is permanently unfit and cannot be re-registered: the insurer will submit a registration cancellation and the wreck becomes a parts/scrap sale.'
+    :' Code 2 can be repaired, but the insurer deems the repair cost disproportionate (whether the OEM or non-OEM path is used), so keeping the car stays an option.';
   $('salvHint').textContent='Using Code '+salvCode+' salvage of '+money(salv)+
     ': the insurer\u2019s write-off cost is book value less salvage, '+money(netWo)+
     '. Select the other code above to use its salvage figure instead.'+codeNote;
