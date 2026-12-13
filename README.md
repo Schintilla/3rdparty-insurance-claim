@@ -22,9 +22,9 @@ There is nothing to build or install. Open `index.html` in any modern browser �
 | Repair quotes | Lowest OEM quote and lowest non-OEM quote, plus the % the insurer accepts of each (it will exclude betterment and unrelated damage) |
 | Towage and storage | Total amounts, plus the % the insurer accepts |
 | Hire car | Cost per day, % accepted, and the days needed for each route (insurer repair, private repair, write-off settlement) |
-| Your claim | Choose OEM or non-OEM repair, and tick towing/storage, hire car and post-repair loss in value; enter the estimated loss in value |
+| Your claim | Choose OEM or non-OEM repair, and tick towing/storage, hire car and normal post-repair loss in value (no write-off); enter the estimated loss in value |
 | If written off | Write-off code, salvage value per code, extra needed to buy a replacement |
-| Keeping the car | Private repair cost, re-certification, resale loss caused by write-off status |
+| Keeping the car | Private repair cost, re-certification, extra resale loss caused by write-off status (% of book; normally not claimable) |
 
 ## How the model decides
 
@@ -42,12 +42,19 @@ A tie goes to repair. "Auto" lets the tool pick the cheaper route; "Force write-
 
 Pick the code you expect the insurer to use; both salvage values can be entered, and only the selected one feeds the insurer's write-off cost. Because a Code 3 car cannot be re-registered, the owner-kept "keep the wreck, repair privately" route is not offered under Code 3, and the re-certification and resale-loss inputs do not apply.
 
+## Two resale-loss figures
+
+The tool distinguishes two different drops in resale value:
+
+- **Normal post-repair loss in value** — the drop after a repair where the car is **not** written off. This is normally claimable and is included in the claim builder.
+- **Extra resale loss from write-off status** — the additional drop caused by the car carrying a write-off record if you keep and repair the wreck. It is usually higher, is a consequence of choosing to keep the car, and is **normally not** claimed from the insurer. It is deducted in the keep-the-wreck route.
+
 ## Your result
 
 - The route the insurer will take, and how much it saves against the next-cheapest route.
 - The best net position for you across the available routes, plus the towing/storage/hire you will not recover.
 - A per-route breakdown, including the break-even private repair cost when keeping the wreck is on the table.
-- A build-your-own claim total from the selected heads of claim: repair (OEM or non-OEM), towing/storage, hire car and post-repair loss in value. This uses the full quotes and costs, before the insurer’s acceptance percentages.
+- A build-your-own claim total from the selected heads of claim: repair (OEM or non-OEM), towing/storage, hire car and normal post-repair loss in value. This uses the full quotes and costs, before the insurer’s acceptance percentages.
 
 Cash settlement is modelled as the **lower** of the two accepted quotes, since an insurer choosing its cheapest route would settle at that figure.
 
@@ -55,7 +62,7 @@ Cash settlement is modelled as the **lower** of the two accepted quotes, since a
 
 - **Save as defaults** — stores every field in the browser's `localStorage`.
 - **Load defaults** — restores what you saved.
-- **Clear** — blanks all inputs and resets the dropdowns.
+- **Clear** — blanks all inputs and resets the dropdowns and checkboxes to their defaults.
 - **Print / Save as PDF** — prints the current scenario with a timestamp.
 
 Saved defaults are per browser and per origin, so they do not follow the page to another machine or browser.

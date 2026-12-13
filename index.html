@@ -163,19 +163,19 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
   <div class="f"><label for="dWo">Days: write-off settled & replaced</label><input id="dWo" type="number" value="42" min="0"></div>
 </div>
 
-<div class="h"><b>What your claim could be</b>. Tick the heads of claim to include. Claim repair on either an OEM or non-OEM basis, not both. Hire car is often declined by the insurer, and loss in value after repair is your estimate of the car’s reduced resale value.</div>
+<div class="h"><b>What your claim could be</b>. Tick the heads of claim to include. Claim repair on either an OEM or non-OEM basis, not both. Hire car is often declined by the insurer. The loss-in-value figure is for a normal repair without write-off status and is normally claimable.</div>
 <div class="claimgrid">
   <label class="chk"><input type="checkbox" id="clNon" checked><span>Repair — non-OEM <span class="amt" id="clNonAmt"></span></span></label>
   <label class="chk"><input type="checkbox" id="clOem"><span>Repair — OEM <span class="amt" id="clOemAmt"></span></span></label>
   <label class="chk"><input type="checkbox" id="clTs" checked><span>Towing and storage <span class="amt" id="clTsAmt"></span></span></label>
   <label class="chk"><input type="checkbox" id="clHire" checked><span>Hire car <span class="amt" id="clHireAmt"></span> <span class="subnote">(likely declined)</span></span></label>
-  <label class="chk"><input type="checkbox" id="clDim"><span>Loss in value after repair <span class="amt" id="clDimAmt"></span></span></label>
+  <label class="chk"><input type="checkbox" id="clDim"><span>Loss in value after repair <span class="amt" id="clDimAmt"></span> <span class="subnote">(no write-off)</span></span></label>
 </div>
 <div class="g">
-  <div class="f"><label for="dim">Estimated loss in value after repair (amount)</label><input id="dim" type="number" value="0" min="0"></div>
+  <div class="f"><label for="dim">Estimated loss in value after normal repair (amount)</label><input id="dim" type="number" value="0" min="0"></div>
 </div>
 <div class="m claim-total"><div class="l">Total amount you are claiming</div><div class="v" id="claimTotal"></div><div class="pc" id="claimBasis"></div></div>
-<p class="hint">The claim total uses the full quotes and costs above, before the insurer applies its acceptance percentages.</p>
+<p class="hint">The claim total uses the full quotes and costs above, before the insurer applies its acceptance percentages. This loss-in-value head is separate from the extra write-off-status loss under Keeping the car.</p>
 
 <div class="h"><b>If written off</b>. Code 2 (used / uneconomical to repair) or Code 3 (permanently unfit for use, i.e. scrapped) as decided by insurer. Code 3 usually follows a serious crash, fire or flood and has to be dismantled, so its salvage is normally worth less than a Code 2 wreck that can still be repaired and re-registered. Include auction and disposal costs.</div>
 <div class="g align">
@@ -190,11 +190,11 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 </div>
 <p class="hint" id="salvHint"></p>
 
-<div class="h"><b>Keeping the car.</b> Repair privately with non-OEM or most cost-effectively. May be the same as the above non-OEM. The loss of value due to write-off or diminished value may be added to the claim</div>
+<div class="h"><b>Private repair and keeping the car.</b> Repair privately with non-OEM or most cost-effectively; this may be the same as the non-OEM quote above. If the insurer writes the car off and you keep the wreck, the extra resale loss from its write-off status is a cost of that choice — normally higher than a normal post-repair loss, and normally not claimable from the insurer.</div>
 <div class="g">
   <div class="f"><label for="priv">Best Repair cost at your own rates</label><input id="priv" type="number" value="21000" min="0"></div>
-  <div class="f"><label for="adm">Re-certification (registration suspended) </label><input id="adm" type="number" value="0" min="0"></div>
-  <div class="f"><label for="stig">Resale loss from write-off status (%book)</label><input id="stig" type="number" value="10" min="0" max="100"></div>
+  <div class="f"><label for="adm">Re-certification (registration suspended)</label><input id="adm" type="number" value="0" min="0"></div>
+  <div class="f"><label for="stig" title="Extra loss caused by the car carrying a write-off record. This is a cost of keeping the wreck, not a claim against the insurer.">Extra resale loss from write-off status (%book)</label><input id="stig" type="number" value="10" min="0" max="100"></div>
 </div>
 
 <div class="h">What each route costs the insurer</div>
@@ -306,9 +306,9 @@ function calc(){
   // Salvage: only the selected write-off code counts towards the insurer's cost.
   $('salv2wrap').classList.toggle('inactive',salvCode!=='2');
   $('salv3wrap').classList.toggle('inactive',salvCode!=='3');
-  // Re-certification and resale loss only matter when the wreck can be kept and repaired.
-  $('adm').closest('.f').classList.toggle('inactive',salvCode==='3');
-  $('stig').closest('.f').classList.toggle('inactive',salvCode==='3');
+  // Re-certification and write-off resale loss only matter when the wreck can be kept and repaired.
+  $('adm').closest('.f').classList.toggle('inactive',!canKeep);
+  $('stig').closest('.f').classList.toggle('inactive',!canKeep);
   const codeNote=salvCode==='3'
     ?' Code 3 is permanently unfit and cannot be re-registered: the insurer will submit a registration cancellation and the wreck becomes a parts/scrap sale.'
     :' Code 2 can be repaired, but the insurer deems the repair cost disproportionate (whether the OEM or non-OEM path is used), so keeping the car stays an option.';
