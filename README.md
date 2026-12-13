@@ -22,6 +22,7 @@ There is nothing to build or install. Open `index.html` in any modern browser â€
 | Repair quotes | Lowest OEM quote and lowest non-OEM quote, plus the % the insurer accepts of each (it will exclude betterment and unrelated damage) |
 | Towage and storage | Total amounts, plus the % the insurer accepts |
 | Hire car | Cost per day, % accepted, and the days needed for each route (insurer repair, private repair, write-off settlement) |
+| Your claim | Choose OEM or non-OEM repair, and tick towing/storage, hire car and post-repair loss in value; enter the estimated loss in value |
 | If written off | Write-off code, salvage value per code, extra needed to buy a replacement |
 | Keeping the car | Private repair cost, re-certification, resale loss caused by write-off status |
 
@@ -46,6 +47,7 @@ Pick the code you expect the insurer to use; both salvage values can be entered,
 - The route the insurer will take, and how much it saves against the next-cheapest route.
 - The best net position for you across the available routes, plus the towing/storage/hire you will not recover.
 - A per-route breakdown, including the break-even private repair cost when keeping the wreck is on the table.
+- A build-your-own claim total from the selected heads of claim: repair (OEM or non-OEM), towing/storage, hire car and post-repair loss in value. This uses the full quotes and costs, before the insurerâ€™s acceptance percentages.
 
 Cash settlement is modelled as the **lower** of the two accepted quotes, since an insurer choosing its cheapest route would settle at that figure.
 

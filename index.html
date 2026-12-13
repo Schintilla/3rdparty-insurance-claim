@@ -46,6 +46,12 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 .m .v{font-size:22px;font-weight:500}
 .m .pc{font-size:12px;color:var(--text-secondary);margin-top:2px}
 .m .pc.over{color:var(--text-danger);font-weight:500}
+.claimgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin:0 0 1rem}
+.chk{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4;cursor:pointer}
+.chk input[type=checkbox]{width:auto;height:auto;margin:3px 0 0;padding:0;flex:none;accent-color:var(--border-accent)}
+.chk .amt{color:var(--text-secondary);white-space:nowrap}
+.chk .subnote{color:var(--text-secondary);font-size:12px}
+.claim-total{margin:0 0 1.25rem}
 .o{border:0.5px solid var(--border);border-radius:12px;padding:12px 16px;background:var(--surface-2);
   display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 10px}
 .o.best{border:2px solid var(--border-accent)}
@@ -89,7 +95,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
   .wrap{max-width:none}
   .no-print{display:none !important}
   .print-only{display:block;font-size:12px;color:var(--text-secondary);margin:0 0 8px}
-  .o,.m,.f{break-inside:avoid;page-break-inside:avoid}
+  .o,.m,.f,.claimgrid{break-inside:avoid;page-break-inside:avoid}
   .h{break-after:avoid;page-break-after:avoid}
   input,select{border:0.5px solid var(--border-strong)}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -156,6 +162,21 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
   <div class="f"><label for="dPriv">Days: private repair (cash or keep wreck)</label><input id="dPriv" type="number" value="14" min="0"></div>
   <div class="f"><label for="dWo">Days: write-off settled & replaced</label><input id="dWo" type="number" value="42" min="0"></div>
 </div>
+
+<div class="h"><b>What your claim could be</b>. Tick the heads of claim to include. Claim repair on either an OEM or non-OEM basis, not both. Hire car is often declined by the insurer, and loss in value after repair is your estimate of the car’s reduced resale value.</div>
+<div class="claimgrid">
+  <label class="chk"><input type="checkbox" id="clNon" checked><span>Repair — non-OEM <span class="amt" id="clNonAmt"></span></span></label>
+  <label class="chk"><input type="checkbox" id="clOem"><span>Repair — OEM <span class="amt" id="clOemAmt"></span></span></label>
+  <label class="chk"><input type="checkbox" id="clTs" checked><span>Towing and storage <span class="amt" id="clTsAmt"></span></span></label>
+  <label class="chk"><input type="checkbox" id="clHire" checked><span>Hire car <span class="amt" id="clHireAmt"></span> <span class="subnote">(likely declined)</span></span></label>
+  <label class="chk"><input type="checkbox" id="clDim"><span>Loss in value after repair <span class="amt" id="clDimAmt"></span></span></label>
+</div>
+<div class="g">
+  <div class="f"><label for="dim">Estimated loss in value after repair (amount)</label><input id="dim" type="number" value="0" min="0"></div>
+</div>
+<div class="m claim-total"><div class="l">Total amount you are claiming</div><div class="v" id="claimTotal"></div><div class="pc" id="claimBasis"></div></div>
+<p class="hint">The claim total uses the full quotes and costs above, before the insurer applies its acceptance percentages.</p>
+
 <div class="h"><b>If written off</b>. Code 2 (used / uneconomical to repair) or Code 3 (permanently unfit for use, i.e. scrapped) as decided by insurer. Code 3 usually follows a serious crash, fire or flood and has to be dismantled, so its salvage is normally worth less than a Code 2 wreck that can still be repaired and re-registered. Include auction and disposal costs.</div>
 <div class="g align">
   <div class="f"><label for="salvCode">Write-off code<br>(salvage category)</label>
@@ -223,6 +244,24 @@ function calc(){
   const mode=$('mode').value;
   const wo=mode==='wo'?true:mode==='rep'?false:(cW<cR);
   const cheapest=Math.min(cO,cN,cW);
+
+  // Build-your-own claim total: gross costs for the selected heads of claim.
+  const dim=num('dim');
+  const claimRepair=$('clOem').checked?oem:$('clNon').checked?non:0;
+  const claimHire=wo?hWoAll:hRepAll;
+  const claimTotal=claimRepair+($('clTs').checked?ts:0)+($('clHire').checked?claimHire:0)+($('clDim').checked?dim:0);
+  $('clOemAmt').textContent=money(oem);
+  $('clNonAmt').textContent=money(non);
+  $('clTsAmt').textContent=money(ts);
+  $('clHireAmt').textContent=money(claimHire)+(wo?' ('+dWo+' days)':' ('+dRep+' days)');
+  $('clDimAmt').textContent=money(dim);
+  $('claimTotal').textContent=money(claimTotal);
+  const claimParts=[];
+  if(claimRepair>0)claimParts.push(($('clOem').checked?'OEM':'non-OEM')+' repair '+money(claimRepair));
+  if($('clTs').checked)claimParts.push('tow/storage '+money(ts));
+  if($('clHire').checked)claimParts.push('hire '+money(claimHire));
+  if($('clDim').checked)claimParts.push('loss in value '+money(dim));
+  $('claimBasis').textContent=claimParts.length?claimParts.join(' \u00b7 '):'No claim heads selected.';
 
   // Cash settlement = LOWER of the accepted quotes (only quotes actually entered are considered)
   const cands=[];
@@ -320,7 +359,10 @@ function flash(btn,text){
 
 function saveDefaults(){
   const data={};
-  fields().forEach(e=>{if(e.id)data[e.id]=e.value});
+  fields().forEach(e=>{
+    if(!e.id)return;
+    data[e.id]=e.type==='checkbox'?(e.checked?'1':'0'):e.value;
+  });
   try{
     localStorage.setItem(STORE,JSON.stringify(data));
     flash($('saveBtn'),'Saved \u2713');
@@ -337,14 +379,18 @@ function loadDefaults(){
     return;
   }
   fields().forEach(e=>{
-    if(e.id&&Object.prototype.hasOwnProperty.call(data,e.id))e.value=data[e.id];
+    if(!e.id||!Object.prototype.hasOwnProperty.call(data,e.id))return;
+    if(e.type==='checkbox')e.checked=data[e.id]==='1'||data[e.id]===true;
+    else e.value=data[e.id];
   });
   calc();
 }
 
 function clearAll(){
   fields().forEach(e=>{
-    if(e.tagName==='SELECT'){
+    if(e.type==='checkbox'){
+      e.checked=e.defaultChecked;
+    }else if(e.tagName==='SELECT'){
       for(let i=0;i<e.options.length;i++)e.options[i].selected=e.options[i].defaultSelected;
     }else if(e.id!=='cur'){
       e.value='';
@@ -356,6 +402,10 @@ function clearAll(){
 function stampDate(){
   $('printDate').textContent='Printed '+new Date().toLocaleString();
 }
+
+// OEM and non-OEM repair are alternatives: ticking one clears the other.
+$('clOem').addEventListener('change',()=>{if($('clOem').checked)$('clNon').checked=false});
+$('clNon').addEventListener('change',()=>{if($('clNon').checked)$('clOem').checked=false});
 
 document.querySelectorAll('input,select').forEach(e=>{
   e.addEventListener('input',calc);
