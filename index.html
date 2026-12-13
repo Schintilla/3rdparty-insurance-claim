@@ -36,6 +36,8 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 1.25rem}
 .f label{display:block;font-size:13px;color:var(--text-secondary);margin:0 0 4px}
 .f.inactive label,.f.inactive input{opacity:.5}
+[hidden]{display:none !important}
+input[readonly]{background:var(--surface-1)}
 /* two-line labels so the inputs in a row line up */
 .g.align .f label{min-height:3em}
 .h{font-size:13px;font-weight:500;color:var(--text-secondary);margin:1.25rem 0 8px;padding-top:12px;border-top:0.5px solid var(--border)}
@@ -120,18 +122,18 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 <div class="toolbar">
   <div class="f" style="max-width:140px"><label for="cur">Currency symbol</label><input id="cur" type="text" value="R" maxlength="3"></div>
   <div class="f"><label for="make">Make/Model</label><input id="make" type="text" value=""></div>
-  <div class="f"><label for="yr">Year Model</label><input id="yr" type="number" value="" min="1900" max="2026"></div>
+  <div class="f"><label for="yr">Year Model</label><input id="yr" type="number" value="2016" min="1900" max="2026"></div>
   <div class="f" style="max-width:150px"><label for="reg">Registration</label><input id="reg" type="text" value="" maxlength="10"></div>
 </div>
 
-<div class="h first"><b>Vehicle and Scenario Options</b>. The car can have retail, market, trade and replacement values. The insurer will use reasonable market value. It is assumed the insurer will pick the cheapest of the three outcomes. A tie goes to repair. The cheapest route is outlined in the "What each route costs the insurer" cards at the end with Auto as the default. You can still force a write-off or a repair to test other scenarios. </div>
+<div class="h first"><b>Vehicle and Scenario Options</b>. Enter the insurer’s likely market value (Mead &amp; McGrouther / TransUnion) and the retail cost of a replacement separately. The insurer uses the cheaper accepted repair estimate and writes off when it is above the write-off threshold percentage of its market value; otherwise it repairs. A tie goes to repair. The cards below show what each route costs the insurer and mark the lowest cost. Use the decision setting to force a write-off or a repair and test other scenarios.</div>
 <div class="g">
-  <div class="f"><label for="book">Car book value (Mead & McGrouther now Transunion)</label><input id="book" type="number" value="60000" min="0"></div>
-  <div class="f"><label for="age">Car age (calculated). Write-off may be more likely if old.</label><input id="age" type="number" value="10" min="0"></div>
-  <div class="f"><label for="wtP">Write-off Threshold (%). Cards below show red when over.</label><input id="wtP" type="number" value="60" min="0" max="100"></div>
-  <div class="f"><label for="mode">Insurer decision (will only write-off if cheapest for him)</label>
+  <div class="f"><label for="book">Insurer’s market value (Mead &amp; McGrouther / TransUnion)</label><input id="book" type="number" value="60000" min="0"></div>
+  <div class="f"><label for="age">Car age (calculated from year model; information only)</label><input id="age" type="number" value="10" min="0" readonly tabindex="-1"></div>
+  <div class="f"><label for="wtP">Write-off threshold (% of market value). Cheaper accepted repair above this triggers a write-off.</label><input id="wtP" type="number" value="60" min="0" max="100"></div>
+  <div class="f"><label for="mode">Insurer decision (write-off if cheaper repair estimate over threshold)</label>
     <select id="mode">
-      <option value="auto" selected>Auto (cheapest for insurer)</option>
+      <option value="auto" selected>Auto (repair-to-value test)</option>
       <option value="wo">Force write-off</option>
       <option value="rep">Force repair</option>
     </select></div>
@@ -152,7 +154,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
   <div class="f"><label for="tsP">Accepted on towing and storage (%)</label><input id="tsP" type="number" value="50" min="0" max="100"></div>
 </div>
 
-<div class="h"><b>Hire car or alternative transport</b>. Days will depend on which route is taken. If repair parts delivery/availability could delay the work. Insurer may not accept ANY of these costs.</div>
+<div class="h"><b>Hire car or alternative transport</b>. Days depend on the route. On a write-off, insurer hire usually stops at settlement; you may hire longer until you buy a replacement. Insurer may not accept ANY of these costs.</div>
 <div class="g">
   <div class="f"><label for="hday">Average Cost per day</label><input id="hday" type="number" value="10" min="0"></div>
   <div class="f"><label for="hP">Accepted by insurer (%)</label><input id="hP" type="number" value="0" min="0" max="100"></div>
@@ -160,24 +162,26 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 <div class="g">
   <div class="f"><label for="dRep">Days: insurer-funded repair</label><input id="dRep" type="number" value="21" min="0"></div>
   <div class="f"><label for="dPriv">Days: private repair (cash or keep wreck)</label><input id="dPriv" type="number" value="14" min="0"></div>
-  <div class="f"><label for="dWo">Days: write-off settled & replaced</label><input id="dWo" type="number" value="42" min="0"></div>
+  <div class="f"><label for="dWo">Days: write-off settled</label><input id="dWo" type="number" value="21" min="0"></div>
+  <div class="f"><label for="dRepl">Days: replacement bought</label><input id="dRepl" type="number" value="42" min="0"></div>
 </div>
 
-<div class="h"><b>What your claim could be</b>. Tick the heads of claim to include. Claim repair on either an OEM or non-OEM basis, not both. Hire car is often declined by the insurer. The loss-in-value figure is for a normal repair without write-off status and is normally claimable.</div>
+<div class="h"><b>What your claim could be</b>. Tick the heads of claim to include. Claim repair on either an OEM or non-OEM basis, not both. Hire car is often declined by the insurer. The loss-in-value figure is for a normal repair without write-off status; it is arguable and often disputed by insurers. If the insurer writes the car off, repair and loss-in-value do not apply: the claim is the write-off payout plus towing/storage and hire.</div>
 <div class="claimgrid">
-  <label class="chk"><input type="checkbox" id="clNon" checked><span>Repair — non-OEM <span class="amt" id="clNonAmt"></span></span></label>
-  <label class="chk"><input type="checkbox" id="clOem"><span>Repair — OEM <span class="amt" id="clOemAmt"></span></span></label>
-  <label class="chk"><input type="checkbox" id="clTs" checked><span>Towing and storage <span class="amt" id="clTsAmt"></span></span></label>
-  <label class="chk"><input type="checkbox" id="clHire"><span>Hire car <span class="amt" id="clHireAmt"></span> <span class="subnote">(likely declined)</span></span></label>
-  <label class="chk"><input type="checkbox" id="clDim"><span>Loss in value after repair <span class="amt" id="clDimAmt"></span> <span class="subnote">(no write-off)</span></span></label>
+  <label class="chk" id="clWoWrap" hidden><input type="checkbox" checked disabled><span>Write-off payout <span class="amt" id="clWoAmt"></span></span></label>
+  <label class="chk" id="clNonWrap"><input type="checkbox" id="clNon" checked><span>Repair — non-OEM <span class="amt" id="clNonAmt"></span></span></label>
+  <label class="chk" id="clOemWrap"><input type="checkbox" id="clOem"><span>Repair — OEM <span class="amt" id="clOemAmt"></span></span></label>
+  <label class="chk" id="clTsWrap"><input type="checkbox" id="clTs" checked><span>Towing and storage <span class="amt" id="clTsAmt"></span></span></label>
+  <label class="chk" id="clHireWrap"><input type="checkbox" id="clHire"><span>Hire car <span class="amt" id="clHireAmt"></span> <span class="subnote">(likely declined)</span></span></label>
+  <label class="chk" id="clDimWrap"><input type="checkbox" id="clDim"><span>Loss in value after repair <span class="amt" id="clDimAmt"></span> <span class="subnote">(no write-off; arguable)</span></span></label>
 </div>
 <div class="g">
-  <div class="f"><label for="dim">Estimated loss in value after normal repair (amount)</label><input id="dim" type="number" value="0" min="0"></div>
+  <div class="f" id="dimWrap"><label for="dim">Estimated loss in value after normal repair (amount)</label><input id="dim" type="number" value="0" min="0"></div>
 </div>
 <div class="m claim-total"><div class="l">Total amount you are claiming</div><div class="v" id="claimTotal"></div><div class="pc" id="claimBasis"></div></div>
-<p class="hint">The claim total uses the full quotes and costs above, before the insurer applies its acceptance percentages. This loss-in-value head is separate from the extra write-off-status loss under Keeping the car.</p>
+<p class="hint">The claim total uses the full quotes and costs above, before the insurer applies its acceptance percentages. On a write-off it is the payout plus selected tow/storage and hire; repair and loss-in-value do not apply. The payout assumes the insurer takes the salvage — if you keep the wreck, it is reduced by the salvage value. This loss-in-value head is separate from the extra write-off-status loss under Keeping the car, and is often disputed.</p>
 
-<div class="h"><b>If written off</b>. Code 2 (used / uneconomical to repair) or Code 3 (permanently unfit for use, i.e. scrapped) as decided by insurer. Code 3 usually follows a serious crash, fire or flood and has to be dismantled, so its salvage is normally worth less than a Code 2 wreck that can still be repaired and re-registered. Include auction and disposal costs. The settlement extra only applies if you accept the write-off: the insurer pays out, the car goes for salvage/scrap, and you buy a replacement for more than that payout. If the insurer repairs the car there is no payout and no replacement, so the extra is not used.</div>
+<div class="h"><b>If written off</b>. Code 2 (used / uneconomical to repair) or Code 3 (permanently unfit for use, i.e. scrapped) as decided by insurer. Code 3 usually follows a serious crash, fire or flood and has to be dismantled, so its salvage is normally worth less than a Code 2 wreck that can still be repaired and re-registered. Salvage values are assumed to be net of auction and disposal costs. The replacement cost only applies if you accept the write-off: the insurer pays out, the car goes for salvage/scrap, and you buy a replacement. The extra over the payout is calculated and can be negative if you can replace the car for less. If the insurer repairs the car there is no payout and no replacement, so the field is not used.</div>
 <div class="g align">
   <div class="f"><label for="salvCode">Write-off code<br>(salvage category)</label>
     <select id="salvCode" title="Code 2 = used / uneconomical to repair, can be re-registered. Code 3 = permanently unfit (scrap).">
@@ -186,7 +190,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
     </select></div>
   <div class="f" id="salv2wrap"><label for="salv2">Salvage value<br>(Code 2)</label><input id="salv2" type="number" value="20000" min="0"></div>
   <div class="f" id="salv3wrap"><label for="salv3">Salvage value<br>(Code 3)</label><input id="salv3" type="number" value="15000" min="0"></div>
-  <div class="f" id="topwrap"><label for="top" title="Only applies if you accept the write-off: the insurer pays out, the car is salvaged/scrapped, and your replacement costs this much more than the payout.">Settlement extra for a replacement<br>(write-off only)</label><input id="top" type="number" value="20000" min="0"></div>
+  <div class="f" id="replwrap"><label for="repl" title="Only applies if you accept the write-off: the retail cost of a replacement car. The extra over the insurer's payout is calculated.">Replacement cost (retail)<br>(write-off only)</label><input id="repl" type="number" value="80000" min="0"></div>
 </div>
 <p class="hint" id="salvHint"></p>
 
@@ -194,18 +198,25 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 <div class="g">
   <div class="f"><label for="priv">Best Repair cost at your own rates</label><input id="priv" type="number" value="21000" min="0"></div>
   <div class="f"><label for="adm">Re-certification (registration suspended)</label><input id="adm" type="number" value="0" min="0"></div>
-  <div class="f"><label for="stig" title="Extra loss caused by the car carrying a write-off record. This is a cost of keeping the wreck, not a claim against the insurer.">Extra resale loss from write-off status (%book)</label><input id="stig" type="number" value="10" min="0" max="100"></div>
+  <div class="f"><label for="stig" title="Extra loss caused by the car carrying a write-off record. This is a cost of keeping the wreck, not a claim against the insurer.">Extra resale loss from write-off status (% of market value)</label><input id="stig" type="number" value="10" min="0" max="100"></div>
 </div>
 
 <div class="h">What each route costs the insurer</div>
 <div id="ins" class="g"></div>
-<div class="basis tight"><strong>How the percentages work:</strong> both are shown as a percentage of the car's book value. "Repair estimate only" is the accepted repair amount on its own (for the write-off card it is the payout net of salvage, meaning book value less salvage). "Total outlay" adds the accepted towing, storage and hire. Insurers often compare the repair estimate alone to the car's value when deciding on a write-off. This tool still decides on the cheapest total cost, so the percentages are for reference, planning and negotiation.<br><span class="redtxt">Red</span> means the percentage is above your write-off threshold (currently <span id="thrVal"></span>%). This applies to all three cards.</div>
+<div class="basis tight"><strong>How the percentages work:</strong> both are shown as a percentage of the insurer’s market value. "Repair estimate only" is the accepted repair amount on its own. For the write-off card it is the insurer’s net cost after salvage, meaning market value less salvage. "Total outlay" adds the accepted towing, storage and hire. The write-off route is chosen when the cheaper accepted repair estimate is above your write-off threshold; it is not chosen by the cheapest total cost. <br><span class="redtxt">Red</span> means the accepted repair estimate is above your write-off threshold (currently <span id="thrVal"></span>%). It applies only to the repair-estimate line on the two repair cards. Total outlay is shown for context and is not the write-off trigger.</div>
 
 <div class="h">Your result</div>
 <div id="top3" class="g"></div>
 <div id="out"></div>
 <div id="be"></div>
-<div class="basis"><strong>Cash settlement basis:</strong> "Take cash, repair privately" pays you the <em>lower</em> of the two accepted quotes (OEM or non-OEM), not the higher. An insurer choosing its cheapest route would settle in cash at that lower figure, and using the higher figure would overstate your position.</div>
+<div class="basis"><strong>Cash settlement basis:</strong> "Take cash, repair privately" is only available if the insurer agrees to cash in lieu of repair. It pays you the <em>lower</em> of the two accepted quotes (OEM or non-OEM), not the higher. An insurer choosing its cheapest repair route would settle in cash at that lower figure, and using the higher figure would overstate your position.</div>
+
+<div class="h">Assumptions and exclusions</div>
+<div class="basis">
+  <strong>Values:</strong> VAT is assumed to be included in every amount. The repair quote is treated as the final repair cost and is assumed to allow for extras. Auction and disposal costs are assumed to be included in the salvage value. The insurer’s acceptance percentages are assumed to include any deduction for shared blame.<br>
+  <strong>Excluded:</strong> outstanding finance (the payout may be paid to the bank first), the other driver’s policy limits and excess (a third party has no visibility of these), and any separate VAT adjustment.<br>
+  <strong>Disputed or uncertain:</strong> loss in value after repair is arguable and often disputed. Cash settlement only applies if the insurer agrees. On a write-off, insurer hire usually stops at settlement, or at replacement if that happens earlier; hire after that is your own cost.
+</div>
 
 <div class="footer-actions no-print">
   <button type="button" class="btn primary" id="printBtn">Print / Save as PDF</button>
@@ -228,40 +239,62 @@ function calc(){
   const wt=num('wtP',100);
   const ts=num('tow')+num('stor'),tsPaid=ts*num('tsP',100)/100,tsGap=ts-tsPaid;
   const salvCode=$('salvCode').value;
-  const salv=num('salv'+salvCode),top=num('top'),priv=num('priv'),adm=num('adm'),stig=book*num('stig',100)/100;
+  const salv=num('salv'+salvCode),priv=num('priv'),adm=num('adm'),stig=book*num('stig',100)/100;
+  const repl=num('repl')||book,top=repl-book;
   const hday=num('hday'),hP=num('hP',100)/100;
-  const dRep=num('dRep'),dPriv=num('dPriv'),dWo=num('dWo');
-  const hRep=dRep*hday*(1-hP),hPriv=dPriv*hday*(1-hP),hWo=dWo*hday*(1-hP);
-  const hRepAll=dRep*hday,hPrivAll=dPriv*hday,hWoAll=dWo*hday;
+  const dRep=num('dRep'),dPriv=num('dPriv'),dWo=num('dWo'),dRepl=num('dRepl');
+  const hRep=dRep*hday*(1-hP),hPriv=dPriv*hday*(1-hP);
+  const hWoPaidDays=Math.min(dWo,dRepl);
+  const hWo=dRepl*hday-hWoPaidDays*hday*hP;
+  const hRepAll=dRep*hday,hPrivAll=dPriv*hday,hWoAll=dRepl*hday,hWoClaim=hWoPaidDays*hday;
   const accO=oem*oemP,accN=non*nonP;
+
+  // Age is calculated from the year model and is for information only.
+  const yr=num('yr');
+  $('age').value=yr>0?Math.max(new Date().getFullYear()-yr,0):'';
+  $('yr').max=new Date().getFullYear();
 
   const cO=accO+tsPaid+dRep*hday*hP;
   const cN=accN+tsPaid+dRep*hday*hP;
   const netWo=Math.max(book-salv,0);
-  const cW=netWo+tsPaid+dWo*hday*hP;
-  const cR=Math.min(cO,cN),prefNon=cN<=cO;
+  const cW=netWo+tsPaid+hWoPaidDays*hday*hP;
+  const prefNon=non>0&&(oem<=0||accN<=accO);
 
+  // Write-off is a repair-to-value test. A tie goes to repair.
+  const repairCands=[];
+  if(oem>0)repairCands.push(accO);
+  if(non>0)repairCands.push(accN);
+  const repairAcc=repairCands.length?Math.min(...repairCands):0;
+  const writeOffByValue=book>0&&(repairAcc/book*100)>wt;
   const mode=$('mode').value;
-  const wo=mode==='wo'?true:mode==='rep'?false:(cW<cR);
-  const cheapest=Math.min(cO,cN,cW);
+  const wo=mode==='wo'?true:mode==='rep'?false:writeOffByValue;
+  const lowest=Math.min(cO,cN,cW);
 
   // Build-your-own claim total: gross costs for the selected heads of claim.
   const dim=num('dim');
-  const claimRepair=$('clOem').checked?oem:$('clNon').checked?non:0;
-  const claimHire=wo?hWoAll:hRepAll;
-  const claimTotal=claimRepair+($('clTs').checked?ts:0)+($('clHire').checked?claimHire:0)+($('clDim').checked?dim:0);
+  const claimPayout=wo?book:0;
+  const claimRepair=wo?0:($('clOem').checked?oem:$('clNon').checked?non:0);
+  const claimHire=wo?hWoClaim:hRepAll;
+  const claimTotal=claimPayout+claimRepair+($('clTs').checked?ts:0)+($('clHire').checked?claimHire:0)+(!wo&&$('clDim').checked?dim:0);
+  $('clWoAmt').textContent=money(book);
   $('clOemAmt').textContent=money(oem);
   $('clNonAmt').textContent=money(non);
   $('clTsAmt').textContent=money(ts);
-  $('clHireAmt').textContent=money(claimHire)+(wo?' ('+dWo+' days)':' ('+dRep+' days)');
+  $('clHireAmt').textContent=money(claimHire)+(wo?' ('+hWoPaidDays+' days)':' ('+dRep+' days)');
   $('clDimAmt').textContent=money(dim);
   $('claimTotal').textContent=money(claimTotal);
   const claimParts=[];
-  if(claimRepair>0)claimParts.push(($('clOem').checked?'OEM':'non-OEM')+' repair '+money(claimRepair));
+  if(wo)claimParts.push('write-off payout '+money(book));
+  else if(claimRepair>0)claimParts.push(($('clOem').checked?'OEM':'non-OEM')+' repair '+money(claimRepair));
   if($('clTs').checked)claimParts.push('tow/storage '+money(ts));
   if($('clHire').checked)claimParts.push('hire '+money(claimHire));
-  if($('clDim').checked)claimParts.push('loss in value '+money(dim));
+  if(!wo&&$('clDim').checked)claimParts.push('loss in value '+money(dim));
   $('claimBasis').textContent=claimParts.length?claimParts.join(' \u00b7 '):'No claim heads selected.';
+  $('clWoWrap').hidden=!wo;
+  $('clNonWrap').hidden=wo;
+  $('clOemWrap').hidden=wo;
+  $('clDimWrap').hidden=wo;
+  $('dimWrap').hidden=wo;
 
   // Cash settlement = LOWER of the accepted quotes (only quotes actually entered are considered)
   const cands=[];
@@ -274,10 +307,10 @@ function calc(){
   const keepWhy='Not available: a Code 3 is permanently unfit, so it cannot be re-registered';
 
   const opts=[
-    {n:'Repair with OEM parts',s:'Insurer pays '+money(accO)+' of '+money(oem)+' quote',core:accO-oem,h:hRep,hAll:hRepAll,av:!wo,pref:!wo&&!prefNon},
-    {n:'Repair with non-OEM parts',s:'Insurer pays '+money(accN)+' of '+money(non)+' quote',core:accN-non,h:hRep,hAll:hRepAll,av:!wo,pref:!wo&&prefNon},
-    {n:'Take cash, repair privately',s:'Cash '+money(cash)+' (lower accepted quote) \u00b7 private repair '+money(priv),core:cash-priv,h:hPriv,hAll:hPrivAll,av:!wo},
-    {n:'Accept write-off, buy replacement',s:'Payout '+money(book)+' \u00b7 replacement costs '+money(book+top),core:-top,h:hWo,hAll:hWoAll,av:wo},
+    {n:'Repair with OEM parts',s:'Insurer pays '+money(accO)+' of '+money(oem)+' quote',core:accO-oem,h:hRep,hAll:hRepAll,av:!wo,pref:!wo&&oem>0&&non>0&&!prefNon},
+    {n:'Repair with non-OEM parts',s:'Insurer pays '+money(accN)+' of '+money(non)+' quote',core:accN-non,h:hRep,hAll:hRepAll,av:!wo,pref:!wo&&oem>0&&non>0&&prefNon},
+    {n:'Take cash, repair privately (if the insurer agrees to cash)',s:'Cash '+money(cash)+' (lower accepted quote) \u00b7 private repair '+money(priv),core:cash-priv,h:hPriv,hAll:hPrivAll,av:!wo},
+    {n:'Accept write-off, buy replacement',s:'Payout '+money(book)+' \u00b7 replacement '+money(repl)+' \u00b7 difference '+signed(top),core:-top,h:hWo,hAll:hWoAll,av:wo},
     {n:'Keep the wreck, repair privately',s:'Payout '+money(book-salv)+' \u00b7 repair + admin '+money(priv+adm)+' \u00b7 resale loss '+money(stig),core:book-salv-priv-adm-stig,h:hPriv,hAll:hPrivAll,av:canKeep,why:salvCode==='3'?keepWhy:''}
   ];
   opts.forEach(o=>{o.net=o.core-tsGap-o.h});
@@ -287,27 +320,28 @@ function calc(){
   const best=avail[0];
   const bestGap=tsGap+best.h;
 
-  // Percentage line: turns red when above the write-off threshold (applies to all three cards).
-  const pcLine=(label,val)=>{
-    const over=book>0&&(val/book*100)>wt;
-    return '<div class="pc'+(over?' over':'')+'">'+label+': '+pct(val,book)+' of book</div>';
+  // Percentage lines: only the accepted repair estimate is compared with the write-off threshold.
+  const pcLine=(label,val,mark)=>{
+    const over=mark&&book>0&&(val/book*100)>wt;
+    return '<div class="pc'+(over?' over':'')+'">'+label+': '+pct(val,book)+' of market value</div>';
   };
-  const card=(l,total,rep,repLabel,w)=>
-    '<div class="m'+(w?' win':'')+'"><div class="l">'+l+(w?' (cheapest)':'')+'</div>'+
+  const isLowest=x=>Math.abs(x-lowest)<0.005;
+  const card=(l,total,rep,repLabel,w,mark)=>
+    '<div class="m'+(w?' win':'')+'"><div class="l">'+l+(w?' (lowest cost)':'')+'</div>'+
     '<div class="v">'+money(total)+'</div>'+
-    pcLine(repLabel,rep)+
-    pcLine('Total outlay',total)+'</div>';
+    pcLine(repLabel,rep,mark)+
+    pcLine('Total outlay',total,false)+'</div>';
   $('ins').innerHTML=
-    card('Repair with OEM',cO,accO,'Repair estimate only',mode==='auto'&&cO===cheapest&&!(cW<cO))+
-    card('Repair with non-OEM',cN,accN,'Repair estimate only',mode==='auto'&&cN===cheapest&&!(cW<cN))+
-    card('Write-off (Code '+salvCode+'), sell salvage',cW,netWo,'Payout net of salvage',mode==='auto'&&cW<cR);
+    card('Repair with OEM',cO,accO,'Repair estimate only',isLowest(cO),true)+
+    card('Repair with non-OEM',cN,accN,'Repair estimate only',isLowest(cN),true)+
+    card('Write-off (Code '+salvCode+'), sell salvage',cW,netWo,'Net cost after salvage',isLowest(cW),false);
   $('thrVal').textContent=wt;
 
   // Salvage: only the selected write-off code counts towards the insurer's cost.
   $('salv2wrap').classList.toggle('inactive',salvCode!=='2');
   $('salv3wrap').classList.toggle('inactive',salvCode!=='3');
-  // Replacement extra only applies when you accept the write-off.
-  $('topwrap').classList.toggle('inactive',!wo);
+  // Replacement cost only applies when you accept the write-off.
+  $('replwrap').classList.toggle('inactive',!wo);
   // Re-certification and write-off resale loss only matter when the wreck can be kept and repaired.
   $('adm').closest('.f').classList.toggle('inactive',!canKeep);
   $('stig').closest('.f').classList.toggle('inactive',!canKeep);
@@ -315,13 +349,24 @@ function calc(){
     ?' Code 3 is permanently unfit and cannot be re-registered: the insurer will submit a registration cancellation and the wreck becomes a parts/scrap sale.'
     :' Code 2 can be repaired, but the insurer deems the repair cost disproportionate (whether the OEM or non-OEM path is used), so keeping the car stays an option.';
   $('salvHint').textContent='Using Code '+salvCode+' salvage of '+money(salv)+
-    ': the insurer\u2019s write-off cost is book value less salvage, '+money(netWo)+
+    ': the insurer\u2019s write-off cost is market value less salvage, '+money(netWo)+
     '. Select the other code above to use its salvage figure instead.'+codeNote;
 
-  const routeLabel=wo?'Write-off (Code '+salvCode+')':'Repair ('+(prefNon?'non-OEM':'OEM')+' cheaper)';
+  // Compare the insurer's chosen route with the actual next-cheapest route.
+  const costs={o:cO,n:cN,w:cW};
+  const chosenKey=wo?'w':(prefNon?'n':'o');
+  const chosenCost=costs[chosenKey];
+  const chosenIsCheapest=Math.abs(chosenCost-lowest)<0.005;
+  const otherCosts=Object.keys(costs).filter(k=>k!==chosenKey).map(k=>costs[k]);
+  const nextCost=Math.min(...otherCosts);
+  const gap=chosenIsCheapest?Math.max(nextCost-chosenCost,0):Math.max(chosenCost-lowest,0);
+  const gapLabel=chosenIsCheapest?(gap>0?'Insurer saves vs next route':'Insurer cost matches next route'):'Insurer pays more than cheapest route';
+
+  const repairBasis=oem<=0&&non<=0?'no repair quote':oem>0&&non>0?(prefNon?'non-OEM':'OEM')+' cheaper':non>0?'non-OEM':'OEM';
+  const routeLabel=wo?'Write-off (Code '+salvCode+')':'Repair ('+repairBasis+')';
   $('top3').innerHTML=
     '<div class="m"><div class="l">Insurer goes with'+(mode==='auto'?'':' (forced)')+'</div><div class="v" style="font-size:18px">'+routeLabel+'</div></div>'+
-    '<div class="m"><div class="l">Insurer saves vs next route</div><div class="v">'+money(Math.abs(cW-cR))+'</div></div>'+
+    '<div class="m"><div class="l">'+gapLabel+'</div><div class="v">'+money(gap)+'</div></div>'+
     '<div class="m"><div class="l">Best net position for you</div><div class="v" style="color:'+(best.net>=0?'var(--text-success)':'var(--text-danger)')+'">'+signed(best.net)+'</div></div>'+
     '<div class="m"><div class="l">Unreimbursed tow, storage, hire (best option)</div><div class="v">'+money(bestGap)+'</div></div>';
 
@@ -340,12 +385,12 @@ function calc(){
   $('out').innerHTML=h;
 
   if(wo&&salvCode==='3'){
-    $('be').textContent='A Code 3 is permanently unfit and cannot be re-registered, so keeping the wreck is not a route. Take the write-off payout of '+money(book)+' and allow '+money(book+top)+' for a replacement.';
+    $('be').textContent='A Code 3 is permanently unfit and cannot be re-registered, so keeping the wreck is not a route. Take the write-off payout of '+money(book)+' and allow '+money(repl)+' for a replacement.';
   }else if(wo){
     const be=book-salv+top-adm-stig-hPriv+hWo;
     $('be').textContent='Keeping the wreck beats taking the payout only if your private repair costs less than '+money(be)+(be<0?' (not achievable with these numbers)':'')+'. Yours is '+money(priv)+'. This already allows for the hire-car difference between the two routes.';
   }else{
-    $('be').textContent='Unaccepted portion you absorb: OEM '+money(oem-accO)+', non-OEM '+money(non-accN)+', towing and storage '+money(tsGap)+'.';
+    $('be').textContent='Unaccepted portion you absorb: OEM '+money(oem-accO)+', non-OEM '+money(non-accN)+', towing and storage '+money(tsGap)+', and hire '+money(hRep)+'.';
   }
 }
 
@@ -385,6 +430,11 @@ function loadDefaults(){
     if(e.type==='checkbox')e.checked=data[e.id]==='1'||data[e.id]===true;
     else e.value=data[e.id];
   });
+  // Migrate the old "settlement extra" default to a replacement cost.
+  if(!Object.prototype.hasOwnProperty.call(data,'repl')&&Object.prototype.hasOwnProperty.call(data,'top')){
+    const b=parseFloat($('book').value)||0,t=parseFloat(data.top)||0;
+    $('repl').value=String(b+t);
+  }
   calc();
 }
 
