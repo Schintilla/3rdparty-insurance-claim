@@ -42,6 +42,8 @@ A tie goes to repair. "Auto" lets the tool pick the cheaper route; "Force write-
 
 Pick the code you expect the insurer to use; both salvage values can be entered, and only the selected one feeds the insurer's write-off cost. Because a Code 3 car cannot be re-registered, the owner-kept "keep the wreck, repair privately" route is not offered under Code 3, and the re-certification and resale-loss inputs do not apply.
 
+The **settlement extra for a replacement** applies only when you accept the write-off. The insurer pays out, the car is salvaged or scrapped, and you buy a replacement for more than the payout — the extra is what that costs you on top. When the insurer repairs the car instead, there is no payout or replacement, so the extra is not used and the field is greyed out.
+
 ## Two resale-loss figures
 
 The tool distinguishes two different drops in resale value:

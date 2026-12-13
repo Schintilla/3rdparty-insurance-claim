@@ -177,7 +177,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
 <div class="m claim-total"><div class="l">Total amount you are claiming</div><div class="v" id="claimTotal"></div><div class="pc" id="claimBasis"></div></div>
 <p class="hint">The claim total uses the full quotes and costs above, before the insurer applies its acceptance percentages. This loss-in-value head is separate from the extra write-off-status loss under Keeping the car.</p>
 
-<div class="h"><b>If written off</b>. Code 2 (used / uneconomical to repair) or Code 3 (permanently unfit for use, i.e. scrapped) as decided by insurer. Code 3 usually follows a serious crash, fire or flood and has to be dismantled, so its salvage is normally worth less than a Code 2 wreck that can still be repaired and re-registered. Include auction and disposal costs.</div>
+<div class="h"><b>If written off</b>. Code 2 (used / uneconomical to repair) or Code 3 (permanently unfit for use, i.e. scrapped) as decided by insurer. Code 3 usually follows a serious crash, fire or flood and has to be dismantled, so its salvage is normally worth less than a Code 2 wreck that can still be repaired and re-registered. Include auction and disposal costs. The settlement extra only applies if you accept the write-off: the insurer pays out, the car goes for salvage/scrap, and you buy a replacement for more than that payout. If the insurer repairs the car there is no payout and no replacement, so the extra is not used.</div>
 <div class="g align">
   <div class="f"><label for="salvCode">Write-off code<br>(salvage category)</label>
     <select id="salvCode" title="Code 2 = used / uneconomical to repair, can be re-registered. Code 3 = permanently unfit (scrap).">
@@ -186,7 +186,7 @@ input:focus,select:focus{outline:none;border-color:var(--border-accent);box-shad
     </select></div>
   <div class="f" id="salv2wrap"><label for="salv2">Salvage value<br>(Code 2)</label><input id="salv2" type="number" value="20000" min="0"></div>
   <div class="f" id="salv3wrap"><label for="salv3">Salvage value<br>(Code 3)</label><input id="salv3" type="number" value="15000" min="0"></div>
-  <div class="f"><label for="top">Settlement extra<br>for a replacement</label><input id="top" type="number" value="20000" min="0"></div>
+  <div class="f" id="topwrap"><label for="top" title="Only applies if you accept the write-off: the insurer pays out, the car is salvaged/scrapped, and your replacement costs this much more than the payout.">Settlement extra for a replacement<br>(write-off only)</label><input id="top" type="number" value="20000" min="0"></div>
 </div>
 <p class="hint" id="salvHint"></p>
 
@@ -306,6 +306,8 @@ function calc(){
   // Salvage: only the selected write-off code counts towards the insurer's cost.
   $('salv2wrap').classList.toggle('inactive',salvCode!=='2');
   $('salv3wrap').classList.toggle('inactive',salvCode!=='3');
+  // Replacement extra only applies when you accept the write-off.
+  $('topwrap').classList.toggle('inactive',!wo);
   // Re-certification and write-off resale loss only matter when the wreck can be kept and repaired.
   $('adm').closest('.f').classList.toggle('inactive',!canKeep);
   $('stig').closest('.f').classList.toggle('inactive',!canKeep);
